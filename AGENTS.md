@@ -1,0 +1,226 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository. Read this before making changes.
+
+## What this is
+
+`@ghentcdh/cune-iiif-orm-viewer` is a **Vue 3 component library** (not an app) that renders
+IIIF Presentation 3 manifests of cuneiform tablets from the Cune-iiif-orm project. It shows
+image layers (OpenSeadragon + Annotorious), ATF transliterations, translations, data links
+and metadata side by side, with hover sync between image annotations and transliteration
+signs. It is published to npm and consumed by host apps. `demo/` is a small standalone app
+used for development.
+
+Stack: Vue 3.5 (`<script setup>`, Composition API) · TypeScript · Pinia · PrimeVue 4 ·
+Tailwind 4 (`tailwindcss-primeui`) · SCSS · Vite 5 (library mode) · `@iiif/helpers` Vault ·
+OpenSeadragon 5 · Annotorious 3.5 · splitpanes · DOMPurify.
+
+## Commands
+
+Use **pnpm** (pinned in `packageManager`). `pnpm-lock.yaml` is what CI uses
+(`--frozen-lockfile`); `package-lock.json` is a stray npm lockfile: do not use npm or update it.
+
+| Command | Status | Notes |
+|---|---|---|
+| `pnpm install` | works | |
+| `pnpm dev` | works | Demo app (`demo/vite.config.ts`), Vite on :5173. Load a manifest with `?iiif-content=<manifest-url>`; example URLs are in `demo/App.vue`. |
+| `pnpm build-only` | works | Library build to `dist/` (ES module + `style.css` + `.d.ts`). **This is the verification step; CI runs only this.** |
+| `pnpm build-demo` | works | Demo build to `demo/dist/`. |
+| `pnpm build` | **broken** | Runs `type-check` in parallel, which fails (see below). |
+| `pnpm type-check` | **broken** | `vue-tsc` 2.1.10 is incompatible with TypeScript 5.9 (`Search string not found: "/supportedTSExtensions…"`). |
+| `pnpm lint` | **broken** | ESLint 10 dropped `.eslintrc.cjs` and `--ignore-path`. Also runs with `--fix`, so it would rewrite files. |
+| `pnpm format` | works, but don't | `prettier --write src/` reformats ~37 files that don't follow the config yet, so the diff becomes noise. |
+
+There is **no test suite**.
+
+### How to verify a change
+
+1. `pnpm build-only` must succeed. `vite-plugin-dts` prints TypeScript diagnostics during the
+   build without failing it. That output is the de facto type check. Baseline (v0.9.5):
+   - about 64 errors in `node_modules/cune-iiif-orm-atf-utils/**`: dependency noise, ignore them;
+   - 1 error in `src/components/VueOpenSeadragon/VueOpenSeadragon.vue` (`adapter: W3CImageFormat('')`
+     type mismatch): known.
+   - **Your change must not add errors under `src/`.** Filter them with:
+     `pnpm -s build-only 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^src/.*TS[0-9]+'`
+2. For UI or behaviour changes, run `pnpm dev`, load one of the example manifests and check the
+   affected panel in a browser. Check the console as well.
+
+Do not fix the broken tooling (vue-tsc, ESLint flat config) as a side effect of another task.
+Propose it as a separate change.
+
+## Repository map
+
+```
+src/
+  index.ts                       Public API: the only exports consumers can rely on
+  components/
+    ManifestViewer/              Top-level component, panel registry, sidebar, splitpanes
+      ManifestViewer.vue         `viewerPanels` array = panel registry (id, label, icon, component, visible)
+      types.ts                   ManifestViewerProps, ViewerPanel, Layer, LayerPreset, ImageControlsScope, ManifestViewerSlots
+      panels/<name>/             One folder per panel: image, layers, transliteration, translation, datasets, info
+      ui/ViewerPanel.vue         Shared panel chrome (header, close/options buttons); exports ViewerPanelProps
+      ui/ViewerSlot.ts           Renders ManifestViewer slots deep in the tree (provide/inject)
+    ImageViewer/                 IIIF-agnostic image + annotation viewer (styles, hover/active, controls slot)
+    VueOpenSeadragon/            Low-level OpenSeadragon + Annotorious wrapper (lifecycle, events, tile sources)
+    helpers/ToggleIcon.vue
+  stores/
+    viewerState.ts               Main Pinia store factory (all viewer state)
+    namedEntityStore.ts          Fetches ./data/named_entities.json from the host page (optional)
+  lib/
+    useVault.ts                  Singleton IIIF Vault (markRaw)
+    useCanvasHelper.ts           Images and Choice (layer) extraction from canvases
+    useAnnotationHelper.ts       Loads annotation pages for a canvas, filters by target
+    useImageHelper.ts            Image resource / ImageService lookup, IIIF Image API thumbnails
+    useManifestHelper.ts         Localized metadata
+    LocalizationHelper.ts        IIIF language-map helpers: always use these for labels
+    HtmlUtility.ts               IIIF HTML detection + DOMPurify sanitizing
+    SignSelector.ts              Matches sign positions (side/line/word/char) to annotations
+    ArrayHelper.ts               ensureArray
+  assets/                        tailwind.css, style.scss, scss/*, icons/*.svg
+demo/                            Dev/standalone app (App.vue, app.ts installs Pinia + PrimeVue Aura)
+vite.config.ts                   Library build + rollup externals
+```
+
+`docs/` and `public/` are gitignored. A local `docs/` folder, if present, holds the maintainers'
+design notes (async data in stores, lifecycle flags, performance, reactive vs events). Read them
+when touching the store.
+
+## Architecture and conventions
+
+### Component layering
+
+`ManifestViewer` → panel components → (`ImagePanel` →) `ImageViewer` → `VueOpenSeadragon`.
+Keep the lower two layers IIIF-agnostic: they take tile sources, annotations, styles and viewport
+values as props and report changes as events. IIIF and Cune-iiif-orm knowledge belongs in panels,
+the store and `src/lib`.
+
+### State: `useViewerState(storeId?, panelDefaults?)`
+
+- This is a **factory**: it calls `defineStore(storeId ?? 'viewer-state', …)()` and returns the
+  store instance. Multiple viewers on one page are isolated by `viewerStateId`.
+- **Every component must pass the id:** `useViewerState(props.viewerStateId)`. Without it you
+  silently get the default store, which breaks multi-instance use.
+- The return type is `any`, so the compiler won't catch typos in store members. Check names
+  against the `return { … }` block at the bottom of `viewerState.ts`.
+- Mutate through the store's actions (`setLayerPreset`, `updateLayerOpacity`, `setZoom`, …). When
+  you add state, export it from the store's return object.
+- Large IIIF objects stay **non-deep-reactive**: `manifest` and `annotations` are `shallowRef`, and
+  the Vault is `markRaw`. Don't switch these to `ref`/`reactive`.
+- **Async data:** never use `computed(async …)`. Use `watch` + `shallowRef` + a loading flag
+  (see how `annotations` / `annotationsLoading` are loaded).
+- Prefer watching the semantic lifecycle flags `isReady`, `hasImages`, `hasLayers` and
+  `hasAnnotations` over raw arrays. State changes propagate through reactive watchers, not an
+  event bus. Keep it that way.
+- The Vault is a module-level singleton shared by all viewers. Read IIIF objects with
+  `vault.getObject(id)` and load them with `vault.loadManifestObject` / `vault.loadObject`.
+
+### Viewport sync (fragile)
+
+Zoom, pan and rotation flow both ways: OSD events → `ImageViewer` emits → store setters →
+props → `watchEffect` in `VueOpenSeadragon` → OSD. Equality guards on both sides
+(`setZoom`/`setRotation`/`setCenter` and the `watchEffect`s) prevent infinite recursion. Recent
+fixes (commits `c1ced24`, `32cb765`, `d234b5a`) were exactly this bug. When touching viewport
+code, keep the guards and test pan, zoom and rotate in the demo.
+
+OSD handlers are registered via `addOsdHandler` so they can be removed. Always destroy OSD and
+Annotorious on unmount.
+
+### Panels
+
+Every panel component:
+- takes `ViewerPanelProps` (`panelId`, `title`, `viewerStateId`, `scrollable?`) and wraps its
+  content in `<ViewerPanel v-bind="props" scrollable>`, with an optional `#options` slot;
+- derives its data via `computed` from `viewerState.annotations` / `manifest` / `images`;
+- may call `viewerState.enablePanel/disablePanel(props.panelId)` (see `LayersPanel.vue`).
+
+To add a panel: create `src/components/ManifestViewer/panels/<name>/<Name>Panel.vue`, then add
+an entry to `viewerPanels` in `ManifestViewer.vue` (id, label, icon, component, visible,
+weights). Panel state defaults are derived from that array automatically.
+
+### Cune-iiif-orm annotation conventions
+
+These come from the data model the manifests use. Match them exactly. `motivation` must be an
+**array**; a plain string is skipped.
+
+| Feature | Motivation | Body |
+|---|---|---|
+| Transliteration | `describing` | `TextualBody`, `purpose: 'transliterating'`, `format: 'text/x-atf'` |
+| Translation | `describing` | `TextualBody`, `purpose: 'translating'`, `format: 'text/plain'` |
+| Layer preset | `supplementing` | `type: 'LayerPreset'`, `label` (IIIF language map), `preset: [{ id, opacity }]` |
+| Sign (image region) | (any) | a body with `purpose: 'transliterating'` (sign text) + a body `type: 'SignPosition'` with `side`, `lineIndex`, `wordIndex`, `charIndex` |
+
+- **Layers** are the items of a canvas painting annotation `Choice` (`single-choice`); a layer id
+  is the image resource id. Each layer needs an `ImageService2`/`ImageService3` to render.
+- **Hover sync**: `viewerState.hoveredAnnotationIds` is the single bridge. The image side sets it
+  from Annotorious events. The transliteration side maps ATF items to annotations through
+  `SignSelector`, and maps annotations back to ATF through `ATFSignSelector` (from atf-utils).
+
+### Public API and slots
+
+- Exports live in `src/index.ts` only. When you add or rename a public component, store or type,
+  update `index.ts` **and** `README.md`. (Note: the README lists `ManifestViewerSlots` and
+  `ImageControlsScope` as exported, but `index.ts` currently does not export them.)
+- Host slots: `ManifestViewer` calls `provide('manifestViewerSlots', useSlots())`, and
+  `<ViewerSlot name="…" :slot-props="…">` renders them wherever needed. To add a slot, update
+  the `ManifestViewerSlots` type, place a `ViewerSlot`, and document it in the README.
+
+### Dependencies and build
+
+- Runtime libraries are **peerDependencies**, mirrored in devDependencies **and** listed in
+  `build.rollupOptions.external` in `vite.config.ts`. When you add a runtime library, update all
+  three, or it gets bundled.
+- The only real `dependency` is `cune-iiif-orm-atf-utils`, a GitHub-hosted package imported from
+  its **raw source** (`cune-iiif-orm-atf-utils/src/components/ATFTokenizer.vue`, `/src/lib/…`).
+  Its TS errors in the build output are expected. Don't try to fix them here; that package lives
+  in its own repo.
+- The library does **not** install PrimeVue or Pinia. The host app must `app.use(createPinia())`,
+  install PrimeVue with a theme, and import `@ghentcdh/cune-iiif-orm-viewer/style.css` and
+  `primeicons/primeicons.css` (see `demo/app.ts`).
+
+### Styling
+
+- Tailwind 4 utilities in templates. Tailwind only scans `src/components/**/*.vue`
+  (`@source` in `src/assets/tailwind.css`), so classes built in `.ts` files are not generated.
+- In a component `<style>` that uses `@apply`, add `@reference "tailwindcss";` first.
+- CSS layer order is `theme, base, primevue, utilities`. Use PrimeVue components and design
+  tokens (`var(--p-surface-0)` etc.) rather than hand-rolled widgets.
+- Icons: PrimeIcons (`pi pi-*`) or the custom `ci ci-<name>` set. To add a custom icon, put the SVG
+  in `src/assets/icons/` and add a `&.ci-<name>:before` rule in `src/assets/scss/icons.scss`.
+  Size modifiers: `ci-md`, `ci-lg`.
+
+### Security and i18n
+
+- IIIF property values may contain HTML. Never `v-html` them raw: use `detectHtml` + `sanitizeHtml`
+  / `sanitizeRichHtml` from `src/lib/HtmlUtility.ts` (see `ui/Values.vue`).
+- IIIF labels are language maps. Read them with `getLocalizedValue(value, viewerState.language,
+  fallback)` from `LocalizationHelper.ts`, never as `label.en[0]`.
+
+### Code style
+
+- Prettier config: no semicolons, single quotes, 2 spaces, 100 cols, no trailing commas.
+  Older files don't all comply (some use double quotes or 4-space indentation). **Match the
+  surrounding code and keep diffs minimal.** Run `npx prettier --write <file>` on new files only.
+- `<script setup lang="ts">`, `defineProps<T>()` with `withDefaults`, `defineModel`, `toRefs`
+  for reactive prop access. Use the `@/` alias for `src/` (`.ts` extensions in imports are allowed
+  and common).
+- Debug logging uses the guarded pattern `verbose.value && console.log(...)`.
+- Attributes prefixed with `_` in templates (`_v-show`, `:_size`, `:_entities`) are bindings that
+  were deliberately disabled. Leave them as they are unless the task is to re-enable them.
+- `// todo:` comments mark known open questions. Don't "resolve" them silently in unrelated work.
+
+## Known issues (don't fix incidentally; mention them if relevant)
+
+- `pnpm type-check`, `pnpm build` and `pnpm lint` are broken (see Commands).
+- The `verbose` prop of `ManifestViewer` is never passed to the store (`setVerbose` is not called)
+  and the store defaults `verbose` to `true`, so store logging is always on.
+- `useViewerState` returns `any`.
+- `namedEntityStore` is wired in but its data is not used (`:_entities` is disabled).
+
+## Git and releases
+
+- Conventional-commit messages: `feat:`, `fix:`, `refactor:`, `chore:`. Work goes on branches
+  named `<type>/<topic>` (e.g. `fix/viewport_events`) and is merged via PR into `main`.
+- Releases: `pnpm version <patch|minor>` creates the version commit (message is the bare
+  version, e.g. `0.9.5`) and a `v*` tag. Pushing the tag triggers `.github/workflows/publish.yml`,
+  which builds and publishes to npm. **Agents must not bump versions, push tags, publish or deploy
+  the demo** unless explicitly asked.
