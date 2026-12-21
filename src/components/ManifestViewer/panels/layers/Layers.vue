@@ -40,7 +40,7 @@ import ToggleIcon from '@/components/helpers/ToggleIcon.vue'
 const vault = useVault()
 
 const layers = defineModel<Layer[]>({
-  default: []
+  default: () => []
 })
 
 const emit = defineEmits(['update'])
