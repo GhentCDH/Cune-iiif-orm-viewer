@@ -21,7 +21,12 @@ import '@ghentcdh/cune-iiif-orm-viewer/style.css'
 
 | Package | Version |
 |---------|---------|
-| `vue` | `^3.0.0` |
+| `vue` | `^3.5.13` |
+| `@iiif/helpers` | `^4.0.6` |
+| `@iiif/parser` | `^4.0.7` |
+| `@vueuse/core` | `^15.1.0` |
+
+`@iiif/helpers` 4, `@iiif/parser` 4 and `@vueuse/core` 15 require Node 22 or newer to install and build.
 
 ---
 

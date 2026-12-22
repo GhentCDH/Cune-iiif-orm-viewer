@@ -16,7 +16,7 @@ import type {
   W3CImageAnnotation
 } from '@annotorious/openseadragon'
 import type { DrawingStyle } from '@annotorious/annotorious'
-import type { Annotation } from '@iiif/presentation-3'
+import type { Annotation } from '@iiif/parser/presentation-3/types'
 
 type AnnotationMap = Map<string, Annotation>
 
