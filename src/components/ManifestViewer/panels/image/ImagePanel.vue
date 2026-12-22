@@ -42,13 +42,13 @@
         />
         <ImageViewerButton
           icon="ci ci-rotate-left"
-          aria-label="Zoom out"
+          aria-label="Rotate left"
           @click="slotProps.rotateLeft()"
           title="Rotate left"
         />
         <ImageViewerButton
           icon="ci ci-rotate-right"
-          aria-label="Zoom out"
+          aria-label="Rotate right"
           @click="slotProps.rotateRight()"
           title="Rotate right"
         />
