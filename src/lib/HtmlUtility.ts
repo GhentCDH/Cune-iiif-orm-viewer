@@ -29,12 +29,15 @@ export function detectHtml(text: string | null | undefined): boolean {
 export function sanitizeHtml(html: string): string {
   const config = {
     ALLOWED_TAGS: ['a', 'b', 'br', 'i', 'img', 'p', 'small', 'span', 'sub', 'sup'],
-    ALLOWED_ATTR: ['href', 'src', 'alt', 'target', 'title', 'rel'],
+    ALLOWED_ATTR: ['href', 'src', 'alt', 'target', 'title'],
     ALLOW_DATA_ATTR: false,
     ALLOWED_URI_REGEXP: /^(?:https?:\/\/\S*|mailto:\S*)$/i,
+    // DOMPurify checks the value of every attribute that is not "URI safe" against
+    // ALLOWED_URI_REGEXP, so without this `target="_blank"` would be removed.
+    ADD_URI_SAFE_ATTR: ['target'],
   }
-  // DOMPurify will automatically add rel="noopener noreferrer" to links with target="_blank"
-  // for security (prevents tabnabbing attacks)
+  // `rel` is not allowed: without it browsers treat target="_blank" as rel="noopener"
+  // (prevents tabnabbing), and a manifest can't undo that with rel="opener".
   return DOMPurify.sanitize(html, config)
 }
 
@@ -55,12 +58,13 @@ export function sanitizeRichHtml(html: string): string {
       'source', 'track'
     ],
     ALLOWED_ATTR: ['href', 'src', 'alt', 'colspan', 'rowspan', 'controls', 'loop',
-      'muted', 'poster', 'preload', 'type', 'target', 'title', 'rel'],
+      'muted', 'poster', 'preload', 'type', 'target', 'title'],
     ALLOW_DATA_ATTR: false,
     ALLOWED_URI_REGEXP: /^(?:https?:\/\/\S*|mailto:\S*)$/i,
+    // attributes whose values are not urls (see sanitizeHtml)
+    ADD_URI_SAFE_ATTR: ['target', 'colspan', 'rowspan', 'preload', 'type'],
   }
-  // DOMPurify will automatically add rel="noopener noreferrer" to links with target="_blank"
-  // for security (prevents tabnabbing attacks)
+  // `rel` is not allowed (see sanitizeHtml)
   return DOMPurify.sanitize(html, config)
 }
 
