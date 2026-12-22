@@ -34,6 +34,15 @@ describe('sanitizeHtml', () => {
     expect(sanitizeHtml('<div><h1>Title</h1></div>')).toBe('Title')
     expect(sanitizeHtml('<table><tr><td>cell</td></tr></table>')).toBe('cell')
   })
+
+  // todo: security bug, fix in a separate fix/ branch. The second alternative of
+  // ALLOWED_URI_REGEXP (`mailto:\S*$`) has no `^` anchor, so any href that ends in "mailto:…"
+  // passes, including javascript: urls. Both sanitizeHtml and sanitizeRichHtml have it.
+  it('lets a javascript: url through when it ends in mailto: (known bypass)', () => {
+    const bypass = '<a href="javascript:alert(1)//mailto:x">x</a>'
+    expect(sanitizeHtml(bypass)).toBe(bypass)
+    expect(sanitizeRichHtml(bypass)).toBe(bypass)
+  })
 })
 
 describe('sanitizeRichHtml', () => {

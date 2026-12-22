@@ -41,7 +41,8 @@ merges `vite.config.ts`, `tsconfig.vitest.json` type-checks the tests).
 - Tests live next to the code in `__tests__/` folders, named `*.spec.ts`
   (`src/lib/__tests__/`, `src/components/**/__tests__/`).
 - Keep the jsdom environment. happy-dom makes DOMPurify keep nested disallowed tags, so sanitizer
-  tests would pass on wrong output. The vault also needs `DOMParser` for SVG selectors.
+  tests would pass on wrong output. Without a DOM, `expandTarget` can't parse SvgSelector shapes
+  (it warns and leaves `points` unparsed).
 - IIIF tests never touch the network: `createTestVault()` (`src/__tests__/createTestVault.ts`) is
   a fresh `Vault` whose `customFetcher` serves fixtures from `src/__tests__/fixtures/` and rejects
   unknown URLs. To add a fixture, save the JSON there and add its URL to `FIXTURES`.

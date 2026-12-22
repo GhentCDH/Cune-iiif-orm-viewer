@@ -9,7 +9,14 @@ import { useAnnotationHelper } from '@/lib/useAnnotationHelper.ts'
 
 // The parts of a loaded annotation these tests look at. Pages from vault.loadObject come back with
 // their bodies embedded (ids like vault://…) and motivation normalized to an array.
-type Body = { type?: string; purpose?: string; format?: string; side?: string }
+type Body = {
+  type?: string
+  purpose?: string
+  format?: string
+  value?: string
+  label?: unknown
+  preset?: unknown
+}
 type LoadedAnnotation = { motivation: unknown; body: Body[]; target: unknown }
 
 const PAGE = (name: string) =>
@@ -69,13 +76,49 @@ describe('getCanvasAnnotations on a Cune-iiif-orm manifest (O.3859)', () => {
     expect(annotations.every((a) => Array.isArray(a.motivation))).toBe(true)
   })
 
+  // the fields the transliteration, translation and layers panels render
+  it('keeps the text of the transliteration and translation bodies', async () => {
+    const { annotations } = await loadAnnotations()
+    const bodies = annotations.flatMap((a) => a.body)
+    const atf = bodies.find((b) => b.format === 'text/x-atf')
+    expect(atf).toMatchObject({ type: 'TextualBody', purpose: 'transliterating' })
+    expect(atf?.value).toMatch(/^@tablet\n@obverse\n1\. /)
+    const translation = bodies.find((b) => b.purpose === 'translating')
+    expect(translation).toMatchObject({ type: 'TextualBody', format: 'text/plain', language: 'en' })
+    expect(translation?.value).toMatch(/^To the Guardian of life/)
+  })
+
+  it('keeps the label and the layer list of a layer preset', async () => {
+    const { annotations } = await loadAnnotations()
+    const preset = annotations.flatMap((a) => a.body).find((b) => b.type === 'LayerPreset')
+    expect(preset?.label).toEqual({ en: ['Color'] })
+    expect(preset?.preset).toEqual(
+      expect.arrayContaining([
+        {
+          id: 'https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorA/full/full/0/default.jpg',
+          opacity: 1
+        }
+      ])
+    )
+  })
+
   it('keeps the sign text and position bodies of a sign annotation', async () => {
     const { annotations } = await loadAnnotations()
     const sign = annotations.find((a) => a.body.some((b) => b.type === 'SignPosition'))
     expect(sign?.motivation).toEqual(['describing'])
     const [text, position] = sign?.body ?? []
-    expect(text).toMatchObject({ type: 'TextualBody', purpose: 'transliterating' })
-    expect(position).toMatchObject({ type: 'SignPosition', side: expect.any(String) })
+    expect(text).toMatchObject({
+      type: 'TextualBody',
+      purpose: 'transliterating',
+      value: expect.any(String)
+    })
+    expect(position).toMatchObject({
+      type: 'SignPosition',
+      side: expect.any(String),
+      lineIndex: expect.any(Number),
+      wordIndex: expect.any(Number),
+      charIndex: expect.any(Number)
+    })
     expect(sign?.target).toMatchObject({
       type: 'SpecificResource',
       selector: { type: 'SvgSelector' }
