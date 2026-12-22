@@ -81,13 +81,16 @@ const imageLinks = computed(() =>
   )
 )
 
-// only external annotation pages: embedded pages have no URL of their own
+// only external annotation pages: embedded pages have no URL of their own. Hidden while loading:
+// until the new canvas's pages are in, the store still holds the previous canvas's page ids.
 const annotationLinks = computed(() =>
-  getResourceLinks(
-    viewerState.annotationPageIds.map((id: string) => vault.getObject(id) ?? { id }),
-    viewerState.language,
-    lastPathSegment
-  )
+  viewerState.annotationsLoading
+    ? []
+    : getResourceLinks(
+        viewerState.annotationPageIds.map((id: string) => vault.getObject(id) ?? { id }),
+        viewerState.language,
+        lastPathSegment
+      )
 )
 
 interface Section {
