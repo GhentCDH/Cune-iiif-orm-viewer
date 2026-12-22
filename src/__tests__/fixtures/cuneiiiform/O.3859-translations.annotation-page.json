@@ -1,0 +1,29 @@
+{
+    "@context": "http://iiif.io/api/presentation/3/context.json",
+    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-translations.json",
+    "type": "AnnotationPage",
+    "label": {
+        "en": [
+            "Translations"
+        ]
+    },
+    "items": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation/O.3859-translation.json",
+            "type": "Annotation",
+            "motivation": "describing",
+            "body": [
+                {
+                    "type": "TextualBody",
+                    "value": "To the Guardian of life, my benefactor, say, thus says A\u1e2bu\u0161unu. May \u0160ama\u0161 and Ningalanna for my sake keep you healthy for ever. Besides you, I1 have no father, brother, guide2, aid, or help. You saved me from destitue and you are owed by me the for the favour of (saving) my life. You have favoured me much security and now again make me walk that road, in order to let you for ever be known as \u2018the-giver-of-life\u2019. (When) he heard of the matter (of something ill befalling me), he has (always) hastened (to my aid). For the matter he will talk to you about, do not come and do me no wrong. (If I) let them indeed hire me as a u\u0161m\u00fb, what would you take (from that)? (Instead), make me live and let me be your head servant. May the hearth never be extinguished and may they never defame you. I shall see (to some time in the future?), you have favoured me you have lifted me into life.3 (My freedom?) is robbed, act urgently! (Our) partnership has not lessened. Regarding the sons, brothers and fathers, they have greatly stirred me up. The night until the daylight, they are standing at my door. Is there goodness in their hearts? Let your steward grant me shelter for the night.",
+                    "format": "text/plain",
+                    "purpose": "translating",
+                    "language": "en"
+                }
+            ],
+            "target": [
+                "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+            ]
+        }
+    ]
+}

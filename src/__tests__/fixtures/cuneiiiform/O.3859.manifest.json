@@ -1,0 +1,428 @@
+{
+    "@context": "http://iiif.io/api/presentation/3/context.json",
+    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859",
+    "type": "Manifest",
+    "label": {
+        "en": [
+            "O.3859"
+        ]
+    },
+    "metadata": [
+        {
+            "label": {
+                "en": [
+                    "Period"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<a target=\"_blank\" href=\"https://database.factgrid.de/entity/Q512152\">Old Babylonian Period</a>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "Languages"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<a target=\"_blank\" href=\"https://database.factgrid.de/entity/Q892158\">Old Babylonian Akkadian</a>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "Material"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<a target=\"_blank\" href=\"https://database.factgrid.de/entity/Q471153\">Clay</a>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "Object Type"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<a target=\"_blank\" href=\"https://database.factgrid.de/entity/Q512006\">Clay tablet</a>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "Genres"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<a target=\"_blank\" href=\"https://database.factgrid.de/wiki/Item:Q10510\">Letter</a>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "External ID"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<span><a target=\"_blank\" href=\"https://cdli.mpiwg-berlin.mpg.de/artifacts/387804\">P387804</a> (<a target=\"_blank\" href=\"https://database.factgrid.de/wiki/Item:Q393513\">CDLI</a>)</span>",
+                    "<span><a target=\"_blank\" href=\"https://www.carmentis.be:443/eMP/eMuseumPlus?service=ExternalInterface&module=collection&objectId=86893&viewType=detailView\">O.00219</a> (<a target=\"_blank\" href=\"https://www.carmentis.be/eMP/eMuseumPlus?service=ExternalInterface&lang=en\">Carmentis</a>)</span>"
+                ]
+            }
+        },
+        {
+            "label": {
+                "en": [
+                    "Collection"
+                ]
+            },
+            "value": {
+                "en": [
+                    "<span><a target=\"_blank\" href=\"https://carmentis.be/eMP/eMuseumPlus\">Royal Museums of Art and History</a>: 0.3859</span>"
+                ]
+            }
+        }
+    ],
+    "seeAlso": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/data/O.3859-data.json",
+            "type": "Dataset",
+            "label": {
+                "en": [
+                    "Metadata"
+                ]
+            },
+            "format": "application/json",
+            "profile": "https://iiif.io/api/presentation/3/seeAlso.json"
+        },
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/data/O.3859-transliteration-atf.txt",
+            "type": "Dataset",
+            "label": {
+                "en": [
+                    "Transliteration (ATF)"
+                ]
+            },
+            "format": "text/x-atf",
+            "profile": "https://iiif.io/api/presentation/3/seeAlso.json"
+        },
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/data/O.3859-translation.txt",
+            "type": "Dataset",
+            "label": {
+                "en": [
+                    "Translation"
+                ]
+            },
+            "format": "text/plain",
+            "profile": "https://iiif.io/api/presentation/3/seeAlso.json"
+        }
+    ],
+    "thumbnail": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00/full/200,/0/default.jpg",
+            "type": "Image",
+            "height": 50,
+            "width": 100,
+            "service": [
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00",
+                    "type": "ImageService2",
+                    "profile": "level2"
+                }
+            ],
+            "format": "image/jpeg"
+        }
+    ],
+    "items": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001",
+            "type": "Canvas",
+            "label": {
+                "en": [
+                    "O.3859"
+                ]
+            },
+            "height": 6809,
+            "width": 2745,
+            "thumbnail": [
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00/full/full/0/default.jpg",
+                    "type": "Image",
+                    "height": 6809,
+                    "width": 2745,
+                    "service": [
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00",
+                            "type": "ImageService2",
+                            "profile": "level2"
+                        }
+                    ],
+                    "format": "image/jpeg",
+                    "label": {
+                        "en": [
+                            "Color "
+                        ]
+                    }
+                }
+            ],
+            "items": [
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001/annotation-page/layers",
+                    "type": "AnnotationPage",
+                    "items": [
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001/annotation/layers",
+                            "type": "Annotation",
+                            "motivation": "painting",
+                            "body": {
+                                "type": "Choice",
+                                "items": [
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Color00",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Color "
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorA/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorA",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Color A"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorB/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorB",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Color B"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorC/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorC",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Color C"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorD/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorD",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Color D"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedA/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedA",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Shaded A"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedB/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedB",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Shaded B"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedC/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedC",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Shaded C"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedD/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ShadedD",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Shaded D"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Hard/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Hard",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Sketch Hard"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Soft/full/full/0/default.jpg",
+                                        "type": "Image",
+                                        "height": 6809,
+                                        "width": 2745,
+                                        "service": [
+                                            {
+                                                "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Soft",
+                                                "type": "ImageService2",
+                                                "profile": "level2"
+                                            }
+                                        ],
+                                        "format": "image/jpeg",
+                                        "label": {
+                                            "en": [
+                                                "Sketch Soft"
+                                            ]
+                                        }
+                                    }
+                                ]
+                            },
+                            "target": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+                        }
+                    ]
+                }
+            ],
+            "annotations": [
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-layer-presets.json",
+                    "type": "AnnotationPage"
+                },
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-translations.json",
+                    "type": "AnnotationPage"
+                },
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-transliterations.json",
+                    "type": "AnnotationPage"
+                },
+                {
+                    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-signs.json",
+                    "type": "AnnotationPage"
+                }
+            ]
+        }
+    ]
+}
