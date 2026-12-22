@@ -26,6 +26,8 @@ import '@ghentcdh/cune-iiif-orm-viewer/style.css'
 | `@iiif/parser` | `^4.0.7` |
 | `@vueuse/core` | `^15.1.0` |
 
+`@iiif/helpers` 4, `@iiif/parser` 4 and `@vueuse/core` 15 require Node 22 or newer to install and build.
+
 ---
 
 ## Usage
