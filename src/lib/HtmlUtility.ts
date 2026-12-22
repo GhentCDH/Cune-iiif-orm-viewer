@@ -18,6 +18,17 @@ export function detectHtml(text: string | null | undefined): boolean {
 }
 
 /**
+ * Check that a url is an absolute http(s) url, so it is safe to bind to `href` or `src`.
+ * IIIF resources are untrusted: an id like `javascript:…` must never reach the DOM.
+ *
+ * @param url - The value to check.
+ * @returns Whether the value is an http or https url without whitespace.
+ */
+export function isHttpUrl(url: unknown): url is string {
+  return typeof url === 'string' && /^https?:\/\/\S+$/i.test(url)
+}
+
+/**
  * Sanitize HTML.
  *
  * This follows the rules specified in IIIF Presentation API 3.0.
@@ -84,6 +95,7 @@ export function nl2br(text: string | null | undefined): string {
 // Default export for backward compatibility
 export default {
   detectHtml,
+  isHttpUrl,
   sanitizeHtml,
   sanitizeRichHtml,
   nl2br

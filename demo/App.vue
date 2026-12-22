@@ -21,6 +21,18 @@ const exampleManifests = [
   'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:BTT13/manifest.json'
 ]
 
+// IIIF cookbook recipes for testing the info panel
+const cookbookManifests = [
+  { label: 'Rights: summary, attribution, rights', recipe: '0008-rights' },
+  { label: 'Homepage, "none" language', recipe: '0047-homepage' },
+  { label: 'Metadata on manifest and canvases', recipe: '0029-metadata-anywhere' },
+  { label: 'Multiple languages', recipe: '0006-text-language' },
+  { label: 'Provider with logo and homepage', recipe: '0234-provider' }
+].map(({ label, recipe }) => ({
+  label,
+  url: `https://iiif.io/api/cookbook/recipe/${recipe}/manifest.json`
+}))
+
 // Read manifestId from URL parameter on mount
 onMounted(() => {
   const urlParams = new URLSearchParams(window.location.search)
@@ -114,6 +126,29 @@ const resetManifest = () => {
                 aria-label="Load this manifest"
               />
               <span class="text-sm text-blue-700 break-all self-center">{{ url }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-4 p-4 rounded border border-blue-200">
+          <p class="text-sm text-blue-800 font-medium mb-3">IIIF cookbook (info panel):</p>
+          <ul class="space-y-2">
+            <li
+              v-for="example in cookbookManifests"
+              :key="example.url"
+              class="flex items-start gap-2"
+            >
+              <Button
+                icon="pi pi-eye"
+                size="small"
+                @click="loadManifestUrl(example.url)"
+                class="flex-shrink-0"
+                aria-label="Load this manifest"
+              />
+              <span class="text-sm text-blue-700 self-center">
+                {{ example.label }}
+                <span class="block break-all text-xs">{{ example.url }}</span>
+              </span>
             </li>
           </ul>
         </div>

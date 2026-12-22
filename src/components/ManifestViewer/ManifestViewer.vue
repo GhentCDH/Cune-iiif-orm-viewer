@@ -106,7 +106,7 @@ let viewerPanels: Array<ViewerPanel> = [
   },
   {
     id: 'metadata',
-    label: 'Metadata',
+    label: 'Info',
     icon: 'ci ci-info ci-md',
     component: InfoPanel,
     visible: false,
