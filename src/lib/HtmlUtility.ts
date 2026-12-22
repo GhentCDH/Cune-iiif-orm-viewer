@@ -31,7 +31,7 @@ export function sanitizeHtml(html: string): string {
     ALLOWED_TAGS: ['a', 'b', 'br', 'i', 'img', 'p', 'small', 'span', 'sub', 'sup'],
     ALLOWED_ATTR: ['href', 'src', 'alt', 'target', 'title', 'rel'],
     ALLOW_DATA_ATTR: false,
-    ALLOWED_URI_REGEXP: /^(?:https?|mailto):\/\/\S*|mailto:\S*$/i,
+    ALLOWED_URI_REGEXP: /^(?:https?:\/\/\S*|mailto:\S*)$/i,
   }
   // DOMPurify will automatically add rel="noopener noreferrer" to links with target="_blank"
   // for security (prevents tabnabbing attacks)
@@ -57,7 +57,7 @@ export function sanitizeRichHtml(html: string): string {
     ALLOWED_ATTR: ['href', 'src', 'alt', 'colspan', 'rowspan', 'controls', 'loop',
       'muted', 'poster', 'preload', 'type', 'target', 'title', 'rel'],
     ALLOW_DATA_ATTR: false,
-    ALLOWED_URI_REGEXP: /^(?:https?|mailto):\/\/\S*|mailto:\S*$/i,
+    ALLOWED_URI_REGEXP: /^(?:https?:\/\/\S*|mailto:\S*)$/i,
   }
   // DOMPurify will automatically add rel="noopener noreferrer" to links with target="_blank"
   // for security (prevents tabnabbing attacks)
