@@ -1,50 +1,44 @@
 <template>
   <ViewerPanel v-bind="props" scrollable>
-    <Metadata :metadata="metadata" :language="viewerState.language" v-if="hasMetadata" />
+    <div v-if="viewerState.isReady" class="info-panel">
+      <h2 class="font-semibold text-base mb-2">{{ manifestProperties.label || 'Untitled' }}</h2>
+      <DescriptiveProperties :properties="manifestProperties" />
+
+      <section v-if="hasDescriptiveProperties(canvasProperties)" class="info-panel__canvas mt-4">
+        <h3 class="font-semibold text-base">This canvas</h3>
+        <div class="text-sm mb-2">{{ canvasLabel }}</div>
+        <DescriptiveProperties :properties="canvasProperties" />
+      </section>
+
+      <ManifestLink v-if="viewerState.manifestId" :url="viewerState.manifestId" class="mt-4" />
+    </div>
   </ViewerPanel>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useViewerState } from '@/stores/viewerState'
+import { getDescriptiveProperties, hasDescriptiveProperties } from '@/lib/DescriptiveProperties.ts'
 
 import ViewerPanel, { type ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
-import Metadata from '@/components/ManifestViewer/panels/info/Metadata.vue'
+import DescriptiveProperties from '@/components/ManifestViewer/panels/info/DescriptiveProperties.vue'
+import ManifestLink from '@/components/ManifestViewer/panels/info/ManifestLink.vue'
 
 const props = defineProps<ViewerPanelProps>()
 
 const viewerState = useViewerState(props.viewerStateId)
 
-// computed hasMetadata
-const hasMetadata = computed<boolean>(() => {
-  return (
-    viewerState.isReady &&
-    Array.isArray(viewerState.manifest?.metadata) &&
-    viewerState.manifest?.metadata.length > 0
-  )
-})
+const manifestProperties = computed(() =>
+  getDescriptiveProperties(viewerState.manifest, viewerState.language)
+)
 
-const metadata = computed<object>(() => {
-  const metadata = []
-  // add manifest label to metadata
-  if (viewerState.manifest?.label) {
-    metadata.push({
-      label: { en: ['Label'] },
-      value: viewerState.manifest.label,
-    })
-  }
+// follows the current canvas (canvas navigation)
+const canvasProperties = computed(() =>
+  getDescriptiveProperties(viewerState.canvas, viewerState.language)
+)
 
-  // add manifest metadata to metadata
-  if (Array.isArray(viewerState.manifest?.metadata)) {
-    for (const entry of viewerState.manifest.metadata) {
-      metadata.push(entry)
-    }
-  }
-
-  return metadata
-})
-
-const label = computed(() => {
-  return viewerState.manifest?.label ?? { en: ['Untitled'] }
-})
+// IIIF: clients must render a canvas label, and should generate one when it is missing
+const canvasLabel = computed(
+  () => canvasProperties.value.label || `Canvas ${viewerState.canvasIndex + 1}`
+)
 </script>
