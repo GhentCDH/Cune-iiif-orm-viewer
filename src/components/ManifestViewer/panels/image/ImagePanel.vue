@@ -2,7 +2,7 @@
   <div class="image-panel w-full h-full relative">
     <ImageViewer
       class="bg-black w-full h-full"
-      :key="viewerState.manifestId"
+      :key="`${viewerState.manifestId}|${viewerState.canvasId}`"
       :tileSources="tileSources"
       :annotations="viewerState.annotations"
       :hovered-annotation-ids="viewerState.hoveredAnnotationIds"
@@ -54,14 +54,7 @@
         />
         <ViewerSlot
           name="image-controls-bottom"
-          :slot-props="{
-            zoomIn: slotProps.zoomIn,
-            zoomOut: slotProps.zoomOut,
-            goHome: slotProps.goHome,
-            rotateLeft: slotProps.rotateLeft,
-            rotateRight: slotProps.rotateRight,
-            osd: slotProps.osd
-          }"
+          :slot-props="controlsScope(slotProps)"
         />
       </div>
       <div aria-label="Annotation toggles" class="absolute flex left-3 top-3 z-50 gap-2">
@@ -74,15 +67,20 @@
         />
         <ViewerSlot
           name="image-controls-top"
-          :slot-props="{
-            zoomIn: slotProps.zoomIn,
-            zoomOut: slotProps.zoomOut,
-            goHome: slotProps.goHome,
-            rotateLeft: slotProps.rotateLeft,
-            rotateRight: slotProps.rotateRight,
-            osd: slotProps.osd
-          }"
+          :slot-props="controlsScope(slotProps)"
         />
+      </div>
+      <div aria-label="Canvas navigation" class="absolute flex right-3 bottom-3 z-50 gap-2">
+        <CanvasNavigation
+          v-if="viewerState.canvasCount > 1"
+          :has-previous="viewerState.hasPreviousCanvas"
+          :has-next="viewerState.hasNextCanvas"
+          :previous-label="canvasLabel(viewerState.previousCanvasId)"
+          :next-label="canvasLabel(viewerState.nextCanvasId)"
+          @previous="viewerState.previousCanvas()"
+          @next="viewerState.nextCanvas()"
+        />
+        <ViewerSlot name="image-controls-bottom-right" :slot-props="controlsScope(slotProps)" />
       </div>
     </ImageViewer>
   </div>
@@ -93,13 +91,16 @@ import { useViewerState } from '@/stores/viewerState'
 import ViewerSlot from '@/components/ManifestViewer/ui/ViewerSlot'
 import ImageViewerToggle from '@/components/ManifestViewer/panels/image/ui/ImageViewerToggle.vue'
 import ImageViewerButton from '@/components/ManifestViewer/panels/image/ui/ImageViewerButton.vue'
+import CanvasNavigation from '@/components/ManifestViewer/panels/image/ui/CanvasNavigation.vue'
 import { ImageViewer } from '@/components/ImageViewer'
 import { onMounted, ref, watch } from 'vue'
 import type { ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
 import type { TiledImageOptions } from 'openseadragon'
 import { useVault } from '@/lib/useVault.ts'
 import { useImageHelper } from '@/lib/useImageHelper.ts'
-import type { Layer } from '@/components/ManifestViewer/types.ts'
+import type { ImageControlsScope, Layer } from '@/components/ManifestViewer/types.ts'
+import { getLocalizedValue, type LocalizedValue } from '@/lib/LocalizationHelper.ts'
+import type { Canvas } from '@iiif/parser/presentation-3/types'
 
 type TiledImageOptionsWithId = TiledImageOptions & { id?: string }
 
@@ -135,6 +136,31 @@ const annotationStyle = ref({
 })
 
 const tileSources = ref<TiledImageOptionsWithId[]>([])
+
+type ImageViewerControls = Omit<
+  ImageControlsScope,
+  'previousCanvas' | 'nextCanvas' | 'canvasIndex' | 'canvasCount'
+>
+
+// the scope passed to the image-controls-* slots
+const controlsScope = (controls: ImageViewerControls): ImageControlsScope => ({
+  zoomIn: controls.zoomIn,
+  zoomOut: controls.zoomOut,
+  goHome: controls.goHome,
+  rotateLeft: controls.rotateLeft,
+  rotateRight: controls.rotateRight,
+  osd: controls.osd,
+  previousCanvas: viewerState.previousCanvas,
+  nextCanvas: viewerState.nextCanvas,
+  canvasIndex: viewerState.canvasIndex,
+  canvasCount: viewerState.canvasCount
+})
+
+const canvasLabel = (id: string | null): string => {
+  if (!id) return ''
+  const canvas = vault.getObject(id) as Canvas | null
+  return getLocalizedValue(canvas?.label as LocalizedValue, viewerState.language)
+}
 
 const initPanel = () => {
   tileSources.value = generateTileSources()

@@ -64,6 +64,7 @@ Slots receive their scope via Vue's provide/inject mechanism. Each slot is passe
 |-----------|-------|----------|
 | `image-controls-bottom` | `ImageControlsScope` | Appended after zoom/rotation buttons (bottom-left overlay) |
 | `image-controls-top` | `ImageControlsScope` | Appended after annotation toggle (top-left overlay) |
+| `image-controls-bottom-right` | `ImageControlsScope` | Appended after the previous/next canvas buttons (bottom-right overlay; the buttons only show when the manifest has more than one canvas) |
 
 ### `ImageControlsScope`
 
@@ -75,6 +76,10 @@ Slots receive their scope via Vue's provide/inject mechanism. Each slot is passe
 | `rotateLeft` | `() => void` | Rotate counter-clockwise |
 | `rotateRight` | `() => void` | Rotate clockwise |
 | `osd` | `any` | Raw OpenSeadragon viewer instance |
+| `previousCanvas` | `() => void` | Go to the previous canvas (does nothing on the first) |
+| `nextCanvas` | `() => void` | Go to the next canvas (does nothing on the last) |
+| `canvasIndex` | `number` | Index of the current canvas in the manifest's sequence |
+| `canvasCount` | `number` | Number of canvases in the sequence |
 
 ### Example
 
