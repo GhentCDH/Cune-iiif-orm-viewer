@@ -86,7 +86,7 @@
       <div aria-label="Panel controls" class="absolute flex right-3 top-3 z-50 gap-2">
         <ViewerSlot name="image-controls-top-right" :slot-props="controlsScope(slotProps)" />
         <FullscreenButton
-          v-if="fullscreenSupported"
+          v-if="fullscreenAvailable"
           :fullscreen="isFullscreen"
           @toggle="toggleFullscreen()"
         />
@@ -103,7 +103,7 @@ import ImageViewerButton from '@/components/ManifestViewer/panels/image/ui/Image
 import CanvasNavigation from '@/components/ManifestViewer/panels/image/ui/CanvasNavigation.vue'
 import FullscreenButton from '@/components/ManifestViewer/panels/image/ui/FullscreenButton.vue'
 import { ImageViewer } from '@/components/ImageViewer'
-import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
 import type { TiledImageOptions } from 'openseadragon'
 import { useVault } from '@/lib/useVault.ts'
@@ -111,6 +111,7 @@ import { useImageHelper } from '@/lib/useImageHelper.ts'
 import type { ImageControlsScope, Layer } from '@/components/ManifestViewer/types.ts'
 import { getLocalizedValue, type LocalizedValue } from '@/lib/LocalizationHelper.ts'
 import { applyLayerOpacity } from '@/lib/LayerHelper.ts'
+import { isFullscreenAllowed } from '@/lib/FullscreenHelper.ts'
 import type { Canvas } from '@iiif/parser/presentation-3/types'
 import { useFullscreen } from '@vueuse/core'
 
@@ -153,6 +154,7 @@ const tileSources = ref<TiledImageOptionsWithId[]>([])
 // visible, and the element outlives the ImageViewer that is rebuilt for every canvas.
 const imagePanel = useTemplateRef<HTMLElement>('imagePanel')
 const { isSupported: fullscreenSupported, isFullscreen, toggle } = useFullscreen(imagePanel)
+const fullscreenAvailable = computed(() => fullscreenSupported.value && isFullscreenAllowed())
 
 // The browser may refuse (no user activation, an iframe without allow="fullscreen"): warn instead
 // of leaving an unhandled rejection.
