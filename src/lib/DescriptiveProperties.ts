@@ -66,15 +66,19 @@ const toEntry = (entry: unknown, language: string): PropertyEntry | null => {
 
 const primaryLanguage = (code: string) => code.toLowerCase().split('-')[0]
 
+/** The label for a resource without one: its id and its position among the links. */
+export type FallbackLabel = (id: string, index: number) => string
+
 const toLink = (
   resource: Fields,
   language: string,
-  fallbackLabel: (id: string) => string = (id) => id
+  index = 0,
+  fallbackLabel: FallbackLabel = (id) => id
 ): ExternalLink => {
   const id = resource.id as string
   return {
     id,
-    label: getLocalizedValue(languageMap(resource.label), language) || fallbackLabel(id),
+    label: getLocalizedValue(languageMap(resource.label), language) || fallbackLabel(id, index),
     ...(typeof resource.format === 'string' ? { format: resource.format } : {}),
     ...(typeof resource.profile === 'string' ? { profile: resource.profile } : {})
   }
@@ -173,17 +177,18 @@ export function getLinkedResources(
 
 /**
  * Links to the resources themselves (painted images, annotation pages): http(s) ids only, each
- * id once, not filtered by language. An unlabelled resource gets `fallbackLabel(id)`.
+ * id once, not filtered by language. An unlabelled resource gets `fallbackLabel(id, index)`
+ * (default: its id), where index is its position among the http(s) resources.
  */
 export function getResourceLinks(
   resources: unknown[],
   language: string,
-  fallbackLabel?: (id: string) => string
+  fallbackLabel?: FallbackLabel
 ): ExternalLink[] {
   return uniqueById(
     items(resources)
       .filter((resource) => isHttpUrl(resource.id))
-      .map((resource) => toLink(resource, language, fallbackLabel))
+      .map((resource, index) => toLink(resource, language, index, fallbackLabel))
   )
 }
 

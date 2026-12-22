@@ -1,30 +1,46 @@
 <template>
   <ViewerPanel v-bind="props" scrollable>
-    <h2>Images</h2>
-    <ul class="list-inside list-disc mb-2">
-      <li v-for="resource in formatImageResources" :key="resource.uri">
-        <a target="_blank" :href="resource.uri">{{ resource.label }}</a>
-      </li>
-    </ul>
-    <h2>Data</h2>
-    <ul class="list-inside list-disc mb-2">
-      <li v-for="resource in formatSeeAlso" :key="resource.uri">
-        <a target="_blank" :href="resource.uri">{{ resource.label }}</a>
-      </li>
-    </ul>
+    <div v-if="viewerState.isReady" class="data-sets-panel">
+      <p v-if="showRightsNotice" class="data-sets-panel__rights flex items-center gap-2 mb-3">
+        <i class="pi pi-info-circle" aria-hidden="true" />
+        <span>Check the rights and attribution before reusing.</span>
+        <Button
+          label="Show info"
+          link
+          size="small"
+          class="p-0"
+          @click="viewerState.setPanelVisibility('metadata', true)"
+        />
+      </p>
+
+      <section v-for="section in sections" :key="section.id" class="mb-3">
+        <h3 class="mb-1"><SectionLabel>{{ section.label }}</SectionLabel></h3>
+        <ResourceLinks :links="section.links" download class="space-y-1" />
+      </section>
+
+      <p v-if="sections.length === 0" class="text-sm">Nothing to download for this canvas.</p>
+    </div>
   </ViewerPanel>
 </template>
 
 <script setup lang="ts">
-import { watch, onMounted, toValue, computed } from 'vue'
+import { watch, onMounted, computed } from 'vue'
+import Button from 'primevue/button'
 import { useViewerState } from '@/stores/viewerState'
-import type { DataSource } from './types'
 import { useVault } from '@/lib/useVault.ts'
+import {
+  getLinkedResources,
+  getResourceLinks,
+  hasRightsInformation,
+  lastPathSegment,
+  type ExternalLink
+} from '@/lib/DescriptiveProperties.ts'
 
 import ViewerPanel, {
   type ViewerPanelProps
 } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
-import { getLocalizedValue } from '@/lib/LocalizationHelper.ts'
+import ResourceLinks from '@/components/ManifestViewer/ui/ResourceLinks.vue'
+import SectionLabel from '@/components/ManifestViewer/ui/SectionLabel.vue'
 
 const props = defineProps<ViewerPanelProps>()
 
@@ -48,47 +64,53 @@ const resetState = () => {
   viewerState.disablePanel(props.panelId)
 }
 
-const formatSeeAlso = computed((): DataSource[] => {
-  if (!viewerState.manifestLoaded) return []
+// the manifest and the current canvas (follows canvas navigation)
+const resources = computed(() => [viewerState.manifest, viewerState.canvas])
 
-  if (
-    !viewerState.manifest ||
-    !('seeAlso' in viewerState.manifest) ||
-    !viewerState.manifest.seeAlso ||
-    viewerState.manifest.seeAlso.length === 0
+// the manifest URL and rights/attribution live in the info panel: point users there
+const showRightsNotice = computed(() =>
+  hasRightsInformation(resources.value, viewerState.language)
+)
+
+// the painted images (one per layer) of the current canvas, as the publisher made them available
+const imageLinks = computed(() =>
+  getResourceLinks(
+    viewerState.images.map((id: string) => vault.getObject(id)),
+    viewerState.language,
+    (_id, index) => `Image ${index + 1}`
   )
-    return []
+)
 
-  const results: DataSource[] = []
-  for (const entry of viewerState.manifest.seeAlso) {
-    if ('id' in entry) {
-      const label =
-        getLocalizedValue(entry?.['label'], toValue(viewerState.language), 'Untitled') ?? ''
-      results.push({
-        uri: entry['id'],
-        label
-      })
+// only external annotation pages: embedded pages have no URL of their own
+const annotationLinks = computed(() =>
+  getResourceLinks(
+    viewerState.annotationPageIds.map((id: string) => vault.getObject(id) ?? { id }),
+    viewerState.language,
+    lastPathSegment
+  )
+)
+
+interface Section {
+  id: string
+  label: string
+  links: ExternalLink[]
+}
+
+// empty sections are left out
+const sections = computed((): Section[] =>
+  [
+    {
+      id: 'rendering',
+      label: 'Downloads',
+      links: getLinkedResources(resources.value, 'rendering', viewerState.language)
+    },
+    { id: 'images', label: 'Images', links: imageLinks.value },
+    { id: 'annotations', label: 'Annotations', links: annotationLinks.value },
+    {
+      id: 'seeAlso',
+      label: 'Data',
+      links: getLinkedResources(resources.value, 'seeAlso', viewerState.language)
     }
-  }
-  return results
-})
-
-const formatImageResources = computed((): DataSource[] => {
-  if (!viewerState.images || viewerState.images.length === 0) return []
-
-  const results: DataSource[] = []
-  for (const imageId of viewerState.images) {
-    const imageResource = vault.getObject(imageId)
-    if (!imageResource) continue
-    if ('id' in imageResource) {
-      const label =
-        getLocalizedValue(imageResource['label'], toValue(viewerState.language), 'Untitled') ?? ''
-      results.push({
-        uri: imageResource['id'],
-        label
-      })
-    }
-  }
-  return results
-})
+  ].filter((section) => section.links.length > 0)
+)
 </script>

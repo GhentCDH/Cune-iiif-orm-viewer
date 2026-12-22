@@ -111,6 +111,18 @@ describe('getResourceLinks', () => {
     ])
   })
 
+  it('passes the position among the kept links to the fallback', () => {
+    const images = [
+      { id: 'data:x' },
+      { id: 'https://x/1.jpg' },
+      { id: 'https://x/2.jpg', label: { en: ['Two'] } },
+      { id: 'https://x/3.jpg' }
+    ]
+    expect(
+      getResourceLinks(images, 'en', (_id, index) => `Image ${index + 1}`).map((link) => link.label)
+    ).toEqual(['Image 1', 'Two', 'Image 3'])
+  })
+
   it('does not filter by language', () => {
     const images = [{ id: 'https://x/fr.jpg', language: ['fr'] }, { id: 'https://x/none.jpg' }]
     expect(getResourceLinks(images, 'en').map((link) => link.id)).toEqual([
