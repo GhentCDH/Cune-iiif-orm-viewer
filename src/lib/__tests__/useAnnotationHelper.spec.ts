@@ -5,9 +5,11 @@ import {
   FIXTURES,
   O3859_CANVAS,
   O3859_MANIFEST,
+  readFixture,
   SYNTHETIC_MANIFEST,
   syntheticId
 } from '@/__tests__/createTestVault.ts'
+import { Vault } from '@iiif/helpers/vault'
 import { useAnnotationHelper } from '@/lib/useAnnotationHelper.ts'
 
 // The parts of a loaded annotation these tests look at. Pages from vault.loadObject come back with
@@ -223,6 +225,29 @@ describe('getCanvasAnnotations when annotation pages fail', () => {
     await vault.loadManifestObject(O3859_MANIFEST)
     const result = await useAnnotationHelper(vault).getCanvasAnnotations(O3859_CANVAS)
     expect(result).toEqual({ annotations: [], externalPageIds: [] })
+  })
+})
+
+describe('getCanvasAnnotations while the same pages are still loading', () => {
+  // two viewers of one manifest share the vault, so a second load can start mid-fetch
+  it('gives both of two concurrent calls every annotation, fetching each page once', async () => {
+    const fetched: string[] = []
+    const vault = new Vault({
+      customFetcher: async (url: string) => {
+        fetched.push(url)
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        return readFixture(FIXTURES[url]!)
+      }
+    })
+    await vault.loadManifestObject(O3859_MANIFEST)
+    const helper = useAnnotationHelper(vault)
+    const [first, second] = await Promise.all([
+      helper.getCanvasAnnotations(O3859_CANVAS),
+      helper.getCanvasAnnotations(O3859_CANVAS)
+    ])
+    expect(first.annotations).toHaveLength(326)
+    expect(second.annotations).toHaveLength(326)
+    expect(fetched.filter((url) => url === PAGE('signs'))).toHaveLength(1)
   })
 })
 

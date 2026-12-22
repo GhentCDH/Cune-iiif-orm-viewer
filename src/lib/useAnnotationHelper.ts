@@ -29,10 +29,14 @@ export const useAnnotationHelper = (vault: Vault) => {
         if (page.items.length > 0 && !page['iiif-parser:isExternal']) {
             return { id: page.id, external: false }
         }
-        // ensureLoaded fetches at most once; for a page that failed before it resolves without
-        // fetching, so the request status is what tells us
-        await vault.ensureLoaded(page.id)
-        const status = vault.requestStatus(page.id)
+        // Fetch at most once. vault.ensureLoaded doesn't wait for a request that is still running
+        // (another viewer, or a quick canvas switch), so join that one with vault.load instead.
+        // A page that failed before is not fetched again: its request status tells us.
+        let status = vault.requestStatus(page.id)
+        if (!status || status.loadingState === 'RESOURCE_LOADING') {
+            await vault.load(page.id)
+            status = vault.requestStatus(page.id)
+        }
         if (status?.loadingState === 'RESOURCE_ERROR') {
             throw new Error(status.error ?? 'Annotation page could not be loaded')
         }
