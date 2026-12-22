@@ -55,6 +55,8 @@ export interface ImageControlsScope {
   nextCanvas: () => void
   canvasIndex: number
   canvasCount: number
+  toggleFullscreen: () => Promise<void>
+  isFullscreen: boolean
 }
 
 export type ManifestViewerSlots = {
@@ -62,4 +64,5 @@ export type ManifestViewerSlots = {
   'image-controls-top'?: (scope: ImageControlsScope) => any
   // unknown rather than any (no-explicit-any); align the others when the slots are renamed
   'image-controls-bottom-right'?: (scope: ImageControlsScope) => unknown
+  'image-controls-top-right'?: (scope: ImageControlsScope) => unknown
 }
