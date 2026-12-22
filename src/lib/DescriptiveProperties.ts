@@ -11,12 +11,17 @@ export interface PropertyEntry {
   values: string[]
 }
 
-/** A link to an external resource (homepage). Only http(s) ids are kept. */
+/** A link to an external resource (homepage, rendering, seeAlso). Only http(s) ids are kept. */
 export interface ExternalLink {
   id: string
   label: string
   format?: string
+  /** seeAlso: the schema or profile the resource follows */
+  profile?: string
 }
+
+/** IIIF linking properties that hold a list of external resources. */
+export type LinkingProperty = 'homepage' | 'rendering' | 'seeAlso'
 
 export interface ProviderInfo {
   id: string
@@ -61,6 +66,20 @@ const toEntry = (entry: unknown, language: string): PropertyEntry | null => {
 
 const primaryLanguage = (code: string) => code.toLowerCase().split('-')[0]
 
+const toLink = (
+  resource: Fields,
+  language: string,
+  fallbackLabel: (id: string) => string = (id) => id
+): ExternalLink => {
+  const id = resource.id as string
+  return {
+    id,
+    label: getLocalizedValue(languageMap(resource.label), language) || fallbackLabel(id),
+    ...(typeof resource.format === 'string' ? { format: resource.format } : {}),
+    ...(typeof resource.profile === 'string' ? { profile: resource.profile } : {})
+  }
+}
+
 const toLinks = (resources: unknown, language: string): ExternalLink[] => {
   const links = items(resources).filter((resource) => isHttpUrl(resource.id))
 
@@ -76,14 +95,12 @@ const toLinks = (resources: unknown, language: string): ExternalLink[] => {
     )
   })
 
-  return (inLanguage.length > 0 ? inLanguage : links).map((resource) => {
-    const id = resource.id as string
-    return {
-      id,
-      label: getLocalizedValue(languageMap(resource.label), language, id),
-      ...(typeof resource.format === 'string' ? { format: resource.format } : {})
-    }
-  })
+  return (inLanguage.length > 0 ? inLanguage : links).map((resource) => toLink(resource, language))
+}
+
+const uniqueById = (links: ExternalLink[]): ExternalLink[] => {
+  const seen = new Set<string>()
+  return links.filter((link) => !seen.has(link.id) && seen.add(link.id))
 }
 
 const toProvider = (agent: Fields, language: string): ProviderInfo => {
@@ -139,4 +156,51 @@ export function hasDescriptiveProperties(properties: DescriptiveProperties): boo
 export function rightsLink(rights: string | null): string | null {
   if (!isHttpUrl(rights)) return null
   return rights.replace(/^http:\/\/(creativecommons\.org|rightsstatements\.org)\//i, 'https://$1/')
+}
+
+/**
+ * The links in a linking property (`rendering`, `seeAlso`, `homepage`) of each resource, e.g.
+ * `[manifest, canvas]`: in that order, each id once. Missing resources are skipped. Links are
+ * filtered by language as in getDescriptiveProperties.
+ */
+export function getLinkedResources(
+  resources: unknown[],
+  property: LinkingProperty,
+  language: string
+): ExternalLink[] {
+  return uniqueById(resources.flatMap((resource) => toLinks(fields(resource)[property], language)))
+}
+
+/**
+ * Links to the resources themselves (painted images, annotation pages): http(s) ids only, each
+ * id once, not filtered by language. An unlabelled resource gets `fallbackLabel(id)`.
+ */
+export function getResourceLinks(
+  resources: unknown[],
+  language: string,
+  fallbackLabel?: (id: string) => string
+): ExternalLink[] {
+  return uniqueById(
+    items(resources)
+      .filter((resource) => isHttpUrl(resource.id))
+      .map((resource) => toLink(resource, language, fallbackLabel))
+  )
+}
+
+/** The last non-empty part of a url's path (a file name), or its host; the input if not a url. */
+export function lastPathSegment(url: string): string {
+  try {
+    const { pathname, host } = new URL(url)
+    return pathname.split('/').filter(Boolean).pop() ?? host
+  } catch {
+    return url
+  }
+}
+
+/** Whether any of the resources (manifest, canvas) has a requiredStatement or rights. */
+export function hasRightsInformation(resources: unknown[], language: string): boolean {
+  return resources.some((resource) => {
+    const { requiredStatement, rights } = getDescriptiveProperties(resource, language)
+    return requiredStatement !== null || rights !== null
+  })
 }
