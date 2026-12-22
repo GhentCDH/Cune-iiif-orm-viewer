@@ -41,9 +41,8 @@
   "peerDependencies": {
     "@annotorious/annotorious": "~3.5.1",
     "@annotorious/openseadragon": "~3.5.1",
-    "@iiif/helpers": "^1.5.8",
-    "@iiif/presentation-3": "^2.2.3",
-    "@iiif/presentation-3-normalized": "^0.9.7",
+    "@iiif/helpers": "^4.0.6",
+    "@iiif/parser": "^4.0.7",
     "@primevue/themes": "^4.2.4",
     "@vueuse/core": "^10.11.1",
     "dompurify": "^3.3.1",
@@ -61,9 +60,8 @@
   "devDependencies": {
     "@annotorious/annotorious": "~3.5.1",
     "@annotorious/openseadragon": "~3.5.1",
-    "@iiif/helpers": "^1.5.8",
-    "@iiif/presentation-3": "^2.2.3",
-    "@iiif/presentation-3-normalized": "^0.9.7",
+    "@iiif/helpers": "^4.0.6",
+    "@iiif/parser": "^4.0.7",
     "@primevue/themes": "^4.5.4",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/node22": "^22.0.8",

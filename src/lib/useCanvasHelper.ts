@@ -1,5 +1,5 @@
 import {createPaintingAnnotationsHelper, Vault} from "@iiif/helpers";
-import type { AnnotationBody } from '@iiif/presentation-3'
+import type { AnnotationBody } from '@iiif/parser/presentation-3/types'
 import { ensureArray } from '@/lib/ArrayHelper.ts'
 
 export const useCanvasHelper = (vault: Vault) => {

@@ -35,7 +35,7 @@ import { ATFSignSelector } from 'cune-iiif-orm-atf-utils/src/lib/ATFSignSelector
 import type { ATFItem } from 'cune-iiif-orm-atf-utils/src'
 import { type Sign, SignSelector } from '@/lib/SignSelector'
 import { ensureArray } from '@/lib/ArrayHelper'
-import type { Annotation } from '@iiif/presentation-3'
+import type { Annotation } from '@iiif/parser/presentation-3/types'
 
 type AnnotationBody = {
   type: string

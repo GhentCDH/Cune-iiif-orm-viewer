@@ -6,7 +6,7 @@ import { useCanvasHelper } from '@/lib/useCanvasHelper.ts'
 import { getFirstLocalizedValue } from '@/lib/LocalizationHelper'
 import { useImageHelper } from '@/lib/useImageHelper.ts'
 
-import type { Canvas, Manifest, Annotation } from '@iiif/presentation-3'
+import type { Canvas, Manifest, Annotation } from '@iiif/parser/presentation-3/types'
 import { useAnnotationHelper } from '@/lib/useAnnotationHelper.ts'
 import type {
   Layer,

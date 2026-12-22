@@ -1,6 +1,6 @@
 
 import {type Vault} from "@iiif/helpers";
-import { type IIIFExternalWebResource, type ImageService } from '@iiif/presentation-3'
+import { type IIIFExternalWebResource, type ImageService } from '@iiif/parser/presentation-3/types'
 
 export type ThumbnailOptions = {
     width?: number;

@@ -1,5 +1,5 @@
 import {Vault, expandTarget} from "@iiif/helpers";
-import type {AnnotationPage, Annotation} from "@iiif/presentation-3";
+import type {AnnotationPage, Annotation} from "@iiif/parser/presentation-3/types";
 import { ensureArray } from '@/lib/ArrayHelper.ts'
 
 // @ts-ignore

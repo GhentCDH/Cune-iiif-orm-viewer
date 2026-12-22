@@ -1,5 +1,5 @@
 import type { TiledImageOptions } from 'openseadragon'
-import type { Annotation } from '@iiif/presentation-3'
+import type { Annotation } from '@iiif/parser/presentation-3/types'
 
 export interface ImageViewerProps {
   annotations: Annotation[],
