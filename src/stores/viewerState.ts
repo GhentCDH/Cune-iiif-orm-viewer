@@ -128,7 +128,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     verbose.value && console.log('Loading annotations for canvas', newCanvasId)
     annotationsLoading.value = true
     try {
-      annotations.value = await getCanvasAnnotations(newCanvasId)
+      annotations.value = (await getCanvasAnnotations(newCanvasId)).annotations
     } catch (error) {
       console.error('Failed to load annotations for canvas', newCanvasId, error)
       annotations.value = []

@@ -5,6 +5,8 @@ import { Vault } from '@iiif/helpers/vault'
 
 const O3859 = 'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859'
 const COOKBOOK = 'https://iiif.io/api/cookbook/recipe'
+// Hand-made, shaped after cookbook 0261: no cookbook recipe has manifest-level annotations.
+const SYNTHETIC = 'https://example.org/iiif/manifest-annotations'
 
 /**
  * Known URLs and the fixture file (relative to `./fixtures/`) that answers them.
@@ -21,6 +23,8 @@ export const FIXTURES: Record<string, string> = {
   [`${O3859}/annotation-page/O.3859-signs.json`]: 'cuneiiiform/O.3859-signs.annotation-page.json',
   [`${COOKBOOK}/0269-embedded-or-referenced-annotations/annotationpage.json`]:
     'cookbook/0269-embedded-or-referenced-annotations.annotationpage.json',
+  [`${SYNTHETIC}/manifest.json`]: 'synthetic/manifest-annotations.manifest.json',
+  [`${SYNTHETIC}/page/c2.json`]: 'synthetic/manifest-annotations.page-c2.json',
   ...Object.fromEntries(
     [
       '0006-text-language',
@@ -42,6 +46,8 @@ export const FIXTURES: Record<string, string> = {
 
 export const O3859_MANIFEST = `${O3859}/manifest.json`
 export const O3859_CANVAS = `${O3859}/canvas/0001`
+export const SYNTHETIC_MANIFEST = `${SYNTHETIC}/manifest.json`
+export const syntheticId = (path: string) => `${SYNTHETIC}/${path}`
 export const cookbookManifest = (recipe: string) => `${COOKBOOK}/${recipe}/manifest.json`
 
 // A path, not `new URL()`: in the jsdom environment the global URL is jsdom's, which node:fs rejects.

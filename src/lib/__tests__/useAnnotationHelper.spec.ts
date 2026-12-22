@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cookbookManifest,
   createTestVault,
+  FIXTURES,
   O3859_CANVAS,
-  O3859_MANIFEST
+  O3859_MANIFEST,
+  SYNTHETIC_MANIFEST,
+  syntheticId
 } from '@/__tests__/createTestVault.ts'
 import { useAnnotationHelper } from '@/lib/useAnnotationHelper.ts'
 
@@ -18,6 +21,10 @@ type Body = {
   preset?: unknown
 }
 type LoadedAnnotation = { motivation: unknown; body: Body[]; target: unknown }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 const PAGE = (name: string) =>
   `https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-${name}.json`
@@ -36,11 +43,20 @@ describe('getCanvasAnnotations on a Cune-iiif-orm manifest (O.3859)', () => {
   const loadAnnotations = async () => {
     const { vault, fetched } = createTestVault()
     await vault.loadManifestObject(O3859_MANIFEST)
-    const annotations = (await useAnnotationHelper(vault).getCanvasAnnotations(
-      O3859_CANVAS
-    )) as unknown as LoadedAnnotation[]
-    return { annotations, fetched }
+    const result = await useAnnotationHelper(vault).getCanvasAnnotations(O3859_CANVAS)
+    const annotations = result.annotations as unknown as LoadedAnnotation[]
+    return { annotations, externalPageIds: result.externalPageIds, fetched }
   }
+
+  it('reports the four external page ids, in manifest order', async () => {
+    const { externalPageIds } = await loadAnnotations()
+    expect(externalPageIds).toEqual([
+      PAGE('layer-presets'),
+      PAGE('translations'),
+      PAGE('transliterations'),
+      PAGE('signs')
+    ])
+  })
 
   it('fetches the four referenced annotation pages, in manifest order', async () => {
     const { fetched } = await loadAnnotations()
@@ -130,34 +146,120 @@ describe('getCanvasAnnotations on cookbook manifests', () => {
   const run = async (recipe: string) => {
     const { vault, fetched } = createTestVault()
     const manifest = await vault.loadManifestObject(cookbookManifest(recipe))
-    const result = useAnnotationHelper(vault).getCanvasAnnotations(manifest!.items[0]!.id)
+    const result = await useAnnotationHelper(vault).getCanvasAnnotations(manifest!.items[0]!.id)
     return { result, fetched }
   }
 
   it('fetches a referenced annotation page (0269)', async () => {
-    const { result, fetched } = await run('0269-embedded-or-referenced-annotations')
-    expect(await result).toHaveLength(1)
-    expect(fetched[1]).toBe(
+    const page =
       'https://iiif.io/api/cookbook/recipe/0269-embedded-or-referenced-annotations/annotationpage.json'
-    )
+    const { result, fetched } = await run('0269-embedded-or-referenced-annotations')
+    expect(result.annotations).toHaveLength(1)
+    expect(result.externalPageIds).toEqual([page])
+    expect(fetched[1]).toBe(page)
   })
 
   it('returns nothing for a canvas without annotations (0009)', async () => {
     const { result, fetched } = await run('0009-book-1')
-    expect(await result).toEqual([])
+    expect(result).toEqual({ annotations: [], externalPageIds: [] })
     expect(fetched).toHaveLength(1)
   })
 
-  // todo: item 6 changes these deliberately. Today an annotation page that is embedded in the
-  // manifest is still fetched by its id, and one failing page rejects the whole call.
+  // the page ids of these recipes are not fetchable (0261 answers with a 301 without CORS)
   it.each(['0261-non-rectangular-commenting', '0021-tagging'])(
-    'fetches the embedded page by id and rejects (%s)',
+    'uses an embedded page without fetching it (%s)',
     async (recipe) => {
       const { result, fetched } = await run(recipe)
-      await expect(result).rejects.toThrow(
-        `no fixture for https://iiif.io/api/cookbook/recipe/${recipe}/page/p2/1`
-      )
-      expect(fetched[1]).toBe(`https://iiif.io/api/cookbook/recipe/${recipe}/page/p2/1`)
+      expect(result.annotations).toHaveLength(1)
+      expect(result.annotations[0]!.id).toMatch(`/recipe/${recipe}/annotation/`)
+      expect(result.externalPageIds).toEqual([])
+      expect(fetched).toEqual([cookbookManifest(recipe)])
     }
   )
+})
+
+describe('getCanvasAnnotations when annotation pages fail', () => {
+  const withoutPages = (...names: string[]) => {
+    const fixtures = { ...FIXTURES }
+    for (const name of names) delete fixtures[PAGE(name)]
+    return fixtures
+  }
+  const isTranslation = (a: unknown) =>
+    (a as LoadedAnnotation).body.some((b) => b.purpose === 'translating')
+
+  it('keeps the other pages when one fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { vault } = createTestVault(withoutPages('translations'))
+    await vault.loadManifestObject(O3859_MANIFEST)
+    const result = await useAnnotationHelper(vault).getCanvasAnnotations(O3859_CANVAS)
+    expect(result.annotations).toHaveLength(325)
+    expect(result.annotations.some(isTranslation)).toBe(false)
+    expect(result.externalPageIds).toEqual([
+      PAGE('layer-presets'),
+      PAGE('transliterations'),
+      PAGE('signs')
+    ])
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]).toContain(PAGE('translations'))
+  })
+
+  it('does not refetch, and warns again, on a second call', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { vault, fetched } = createTestVault(withoutPages('translations'))
+    await vault.loadManifestObject(O3859_MANIFEST)
+    const helper = useAnnotationHelper(vault)
+    await helper.getCanvasAnnotations(O3859_CANVAS)
+    const second = await helper.getCanvasAnnotations(O3859_CANVAS)
+    expect(second.annotations).toHaveLength(325)
+    expect(fetched.filter((url) => url === PAGE('translations'))).toHaveLength(1)
+    expect(fetched.filter((url) => url === PAGE('signs'))).toHaveLength(1)
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn.mock.calls[1]).toContain(PAGE('translations'))
+  })
+
+  it('returns nothing when every page fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { vault } = createTestVault({ [O3859_MANIFEST]: FIXTURES[O3859_MANIFEST]! })
+    await vault.loadManifestObject(O3859_MANIFEST)
+    const result = await useAnnotationHelper(vault).getCanvasAnnotations(O3859_CANVAS)
+    expect(result).toEqual({ annotations: [], externalPageIds: [] })
+  })
+})
+
+describe('manifest-level annotation pages (synthetic manifest)', () => {
+  const load = async () => {
+    const { vault, fetched } = createTestVault()
+    await vault.loadManifestObject(SYNTHETIC_MANIFEST)
+    return { helper: useAnnotationHelper(vault), fetched }
+  }
+
+  it('getManifestAnnotations returns manifest-level annotations unfiltered, without fetching', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { helper, fetched } = await load()
+    const result = await helper.getManifestAnnotations(SYNTHETIC_MANIFEST)
+    expect(result.annotations.map((a) => a.id)).toEqual([
+      syntheticId('annotation/manifest-page-c1'),
+      syntheticId('annotation/manifest-page-c2'),
+      syntheticId('annotation/manifest-page-manifest')
+    ])
+    expect(result.externalPageIds).toEqual([])
+    expect(fetched).toEqual([SYNTHETIC_MANIFEST])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('filterAnnotationsByTarget keeps the annotations on one canvas', async () => {
+    const { helper } = await load()
+    const { annotations } = await helper.getManifestAnnotations(SYNTHETIC_MANIFEST)
+    expect(
+      helper.filterAnnotationsByTarget(annotations, syntheticId('canvas/c1')).map((a) => a.id)
+    ).toEqual([syntheticId('annotation/manifest-page-c1')])
+  })
+
+  it('getCanvasAnnotations does not include manifest-level annotations', async () => {
+    const { helper } = await load()
+    const result = await helper.getCanvasAnnotations(syntheticId('canvas/c1'))
+    expect(result.annotations.map((a) => a.id)).toEqual([
+      syntheticId('annotation/c1-canvas-page')
+    ])
+  })
 })
