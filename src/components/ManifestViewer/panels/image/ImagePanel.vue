@@ -1,5 +1,5 @@
 <template>
-  <div class="image-panel w-full h-full relative">
+  <div ref="imagePanel" class="image-panel w-full h-full relative">
     <ImageViewer
       class="bg-black w-full h-full"
       :key="`${viewerState.manifestId}|${viewerState.canvasId}`"
@@ -83,6 +83,14 @@
         />
         <ViewerSlot name="image-controls-bottom-right" :slot-props="controlsScope(slotProps)" />
       </div>
+      <div aria-label="Panel controls" class="absolute flex right-3 top-3 z-50 gap-2">
+        <ViewerSlot name="image-controls-top-right" :slot-props="controlsScope(slotProps)" />
+        <FullscreenButton
+          v-if="fullscreenSupported"
+          :fullscreen="isFullscreen"
+          @toggle="toggleFullscreen()"
+        />
+      </div>
     </ImageViewer>
   </div>
 </template>
@@ -93,6 +101,7 @@ import ViewerSlot from '@/components/ManifestViewer/ui/ViewerSlot'
 import ImageViewerToggle from '@/components/ManifestViewer/panels/image/ui/ImageViewerToggle.vue'
 import ImageViewerButton from '@/components/ManifestViewer/panels/image/ui/ImageViewerButton.vue'
 import CanvasNavigation from '@/components/ManifestViewer/panels/image/ui/CanvasNavigation.vue'
+import FullscreenButton from '@/components/ManifestViewer/panels/image/ui/FullscreenButton.vue'
 import { ImageViewer } from '@/components/ImageViewer'
 import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
@@ -103,6 +112,7 @@ import type { ImageControlsScope, Layer } from '@/components/ManifestViewer/type
 import { getLocalizedValue, type LocalizedValue } from '@/lib/LocalizationHelper.ts'
 import { applyLayerOpacity } from '@/lib/LayerHelper.ts'
 import type { Canvas } from '@iiif/parser/presentation-3/types'
+import { useFullscreen } from '@vueuse/core'
 
 type TiledImageOptionsWithId = TiledImageOptions & { id?: string }
 
@@ -139,9 +149,24 @@ const annotationStyle = ref({
 
 const tileSources = ref<TiledImageOptionsWithId[]>([])
 
+// Fullscreen applies to the panel element, not to OSD's own container: the overlay controls stay
+// visible, and the element outlives the ImageViewer that is rebuilt for every canvas.
+const imagePanel = useTemplateRef<HTMLElement>('imagePanel')
+const { isSupported: fullscreenSupported, isFullscreen, toggle } = useFullscreen(imagePanel)
+
+// The browser may refuse (no user activation, an iframe without allow="fullscreen"): warn instead
+// of leaving an unhandled rejection.
+const toggleFullscreen = () =>
+  toggle().catch((error: unknown) => console.warn('Fullscreen request refused:', error))
+
 type ImageViewerControls = Omit<
   ImageControlsScope,
-  'previousCanvas' | 'nextCanvas' | 'canvasIndex' | 'canvasCount'
+  | 'previousCanvas'
+  | 'nextCanvas'
+  | 'canvasIndex'
+  | 'canvasCount'
+  | 'toggleFullscreen'
+  | 'isFullscreen'
 >
 
 // the scope passed to the image-controls-* slots
@@ -155,7 +180,9 @@ const controlsScope = (controls: ImageViewerControls): ImageControlsScope => ({
   previousCanvas: viewerState.previousCanvas,
   nextCanvas: viewerState.nextCanvas,
   canvasIndex: viewerState.canvasIndex,
-  canvasCount: viewerState.canvasCount
+  canvasCount: viewerState.canvasCount,
+  toggleFullscreen,
+  isFullscreen: isFullscreen.value
 })
 
 // The navigation lives inside the ImageViewer, which is rebuilt for every canvas: put the focus
