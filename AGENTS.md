@@ -18,7 +18,7 @@ Tailwind 4 (`tailwindcss-primeui`) · SCSS (Dart Sass 1.x) · Vite 8 (Rolldown, 
 ## Commands
 
 Use **pnpm** (pinned in `packageManager`). `pnpm-lock.yaml` is what CI uses
-(`--frozen-lockfile`); `package-lock.json` is a stray npm lockfile: do not use npm or update it.
+(`--frozen-lockfile`). Do not use npm: it would create a `package-lock.json`, which is gitignored.
 Node 22 is the target (CI and `@tsconfig/node22`); Vite 8 needs Node `^20.19 || >=22.12`.
 
 | Command | Status | Notes |
