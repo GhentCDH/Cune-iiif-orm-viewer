@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import DOMPurify from 'dompurify'
 import { detectHtml, nl2br, sanitizeHtml, sanitizeRichHtml } from '@/lib/HtmlUtility.ts'
 
 describe('detectHtml', () => {
@@ -20,8 +21,8 @@ describe('sanitizeHtml', () => {
   })
 
   it('keeps links and images with allowed attributes', () => {
-    expect(sanitizeHtml('<a href="https://example.org" target="_blank">link</a>')).toContain(
-      'href="https://example.org"'
+    expect(sanitizeHtml('<a href="https://example.org" title="t">link</a>')).toBe(
+      '<a href="https://example.org" title="t">link</a>'
     )
     expect(sanitizeHtml('<img src="https://example.org/a.jpg" alt="a">')).toBe(
       '<img src="https://example.org/a.jpg" alt="a">'
@@ -41,6 +42,16 @@ describe('sanitizeRichHtml', () => {
     expect(sanitizeRichHtml('<div><h1>Title</h1><script>x</script></div>')).toBe(
       '<div><h1>Title</h1></div>'
     )
+  })
+
+  it('keeps table spans and media attributes that are not urls', () => {
+    expect(sanitizeRichHtml('<table><tr><td colspan="2" rowspan="3">c</td></tr></table>')).toBe(
+      '<table><tbody><tr><td colspan="2" rowspan="3">c</td></tr></tbody></table>'
+    )
+    const video =
+      '<video controls="" preload="none" poster="https://example.org/p.jpg">' +
+      '<source src="https://example.org/v.mp4" type="video/mp4"></video>'
+    expect(sanitizeRichHtml(video)).toBe(video)
   })
 })
 
@@ -71,4 +82,40 @@ describe.each([
       '<a href="mailto:info@example.org">x</a>'
     )
   })
+})
+
+describe.each([
+  ['sanitizeHtml', sanitizeHtml],
+  ['sanitizeRichHtml', sanitizeRichHtml]
+])('%s link targets', (_, sanitize) => {
+  it('keeps target="_blank" and other targets', () => {
+    expect(sanitize('<a href="https://example.org" target="_blank">x</a>')).toBe(
+      '<a href="https://example.org" target="_blank">x</a>'
+    )
+    expect(sanitize('<a href="https://example.org" target="_self">x</a>')).toBe(
+      '<a href="https://example.org" target="_self">x</a>'
+    )
+  })
+
+  // without rel, browsers treat target="_blank" as noopener; rel="opener" would undo that
+  it('removes rel, including rel="opener"', () => {
+    expect(sanitize('<a href="https://example.org" target="_blank" rel="opener">x</a>')).toBe(
+      '<a href="https://example.org" target="_blank">x</a>'
+    )
+  })
+
+  it('still removes a javascript: href next to a target', () => {
+    expect(sanitize('<a href="javascript:alert(1)" target="_blank">x</a>')).toBe(
+      '<a target="_blank">x</a>'
+    )
+  })
+})
+
+// dompurify is a peer dependency, so the host app shares the instance
+it("doesn't change DOMPurify's settings for other callers", () => {
+  sanitizeRichHtml('<a href="https://example.org" target="_blank">x</a>')
+  const strict = { ALLOWED_URI_REGEXP: /^https:/ }
+  expect(DOMPurify.sanitize('<a href="https://example.org" target="_blank">x</a>', strict)).toBe(
+    '<a href="https://example.org">x</a>'
+  )
 })
