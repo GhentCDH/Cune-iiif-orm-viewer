@@ -5,6 +5,7 @@
     :icon="icon"
     :aria-label="ariaLabel"
     :title="title"
+    :disabled="disabled"
     @click="emit('click', $event)"
   />
 </template>
@@ -16,6 +17,7 @@ defineProps<{
   icon: string
   ariaLabel?: string
   title?: string
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
