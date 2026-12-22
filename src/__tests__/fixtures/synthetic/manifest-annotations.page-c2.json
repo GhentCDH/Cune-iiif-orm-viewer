@@ -1,0 +1,27 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://example.org/iiif/manifest-annotations/page/c2.json",
+  "type": "AnnotationPage",
+  "items": [
+    {
+      "id": "https://example.org/iiif/manifest-annotations/annotation/c2-canvas-page",
+      "type": "Annotation",
+      "motivation": "commenting",
+      "body": {
+        "type": "TextualBody",
+        "value": "On c2, from the referenced canvas page",
+        "language": "en",
+        "format": "text/plain"
+      },
+      "target": {
+        "type": "SpecificResource",
+        "source": "https://example.org/iiif/manifest-annotations/canvas/c2",
+        "selector": {
+          "type": "FragmentSelector",
+          "conformsTo": "http://www.w3.org/TR/media-frags/",
+          "value": "xywh=100,100,200,200"
+        }
+      }
+    }
+  ]
+}

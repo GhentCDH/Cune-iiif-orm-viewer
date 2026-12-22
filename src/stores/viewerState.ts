@@ -7,7 +7,7 @@ import { getFirstLocalizedValue } from '@/lib/LocalizationHelper'
 import { useImageHelper } from '@/lib/useImageHelper.ts'
 
 import type { Canvas, Manifest, Annotation } from '@iiif/parser/presentation-3/types'
-import { useAnnotationHelper } from '@/lib/useAnnotationHelper.ts'
+import { useAnnotationHelper, type AnnotationLoadResult } from '@/lib/useAnnotationHelper.ts'
 import type {
   Layer,
   LayerPreset,
@@ -30,7 +30,7 @@ const vault = useVault()
 
 const { getAllImages, getChoices } = useCanvasHelper(vault)
 const { createImageThumbnail } = useImageHelper(vault)
-const { getCanvasAnnotations } = useAnnotationHelper(vault)
+const { getCanvasAnnotations, getManifestAnnotations, filterAnnotationsByTarget } = useAnnotationHelper(vault)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: ViewerPanelStateList): any => {
@@ -114,28 +114,80 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     return vault.getObject(canvasId.value) as Canvas
   })
 
-  // Annotations - use ref + watch for async loading
-  const annotations = shallowRef<Annotation[]>([])
-  const annotationsLoading = ref(false)
+  // Annotations come from two sources, each loaded with watch + shallowRef + a loading flag:
+  // - canvas annotations: the current canvas's pages, reloaded when canvasId changes;
+  // - manifest annotations: the manifest's own pages, loaded once per manifest and kept when
+  //   switching canvas (unfiltered; `annotations` picks those on the current canvas).
+  const canvasAnnotations = shallowRef<Annotation[]>([])
+  const canvasAnnotationPageIds = shallowRef<string[]>([])
+  const canvasAnnotationsLoading = ref(false)
+
+  const manifestAnnotations = shallowRef<Annotation[]>([])
+  const manifestAnnotationPageIds = shallowRef<string[]>([])
+  const manifestAnnotationsLoading = ref(false)
 
   // Watch canvasId to load annotations
   watch(canvasId, async (newCanvasId) => {
     if (!newCanvasId) {
-      annotations.value = []
+      canvasAnnotations.value = []
+      canvasAnnotationPageIds.value = []
+      canvasAnnotationsLoading.value = false
       return
     }
 
     verbose.value && console.log('Loading annotations for canvas', newCanvasId)
-    annotationsLoading.value = true
+    canvasAnnotationsLoading.value = true
+    let result: AnnotationLoadResult = { annotations: [], externalPageIds: [] }
     try {
-      annotations.value = await getCanvasAnnotations(newCanvasId)
+      result = await getCanvasAnnotations(newCanvasId)
     } catch (error) {
       console.error('Failed to load annotations for canvas', newCanvasId, error)
-      annotations.value = []
-    } finally {
-      annotationsLoading.value = false
     }
+    // the canvas changed while loading: that load owns the state now
+    if (canvasId.value !== newCanvasId) return
+    canvasAnnotations.value = result.annotations
+    canvasAnnotationPageIds.value = result.externalPageIds
+    canvasAnnotationsLoading.value = false
   }, { immediate: true })
+
+  // Watch the manifest to load its own annotation pages
+  watch(manifest, async (newManifest) => {
+    manifestAnnotations.value = []
+    manifestAnnotationPageIds.value = []
+    if (!newManifest) {
+      manifestAnnotationsLoading.value = false
+      return
+    }
+
+    const newManifestId = newManifest.id
+    manifestAnnotationsLoading.value = true
+    let result: AnnotationLoadResult = { annotations: [], externalPageIds: [] }
+    try {
+      result = await getManifestAnnotations(newManifestId)
+    } catch (error) {
+      console.error('Failed to load annotations for manifest', newManifestId, error)
+    }
+    // the manifest changed while loading
+    if (manifest.value?.id !== newManifestId) return
+    manifestAnnotations.value = result.annotations
+    manifestAnnotationPageIds.value = result.externalPageIds
+    manifestAnnotationsLoading.value = false
+  })
+
+  // the annotations on the current canvas: its own pages plus manifest annotations that target it
+  const annotations = computed<Annotation[]>(() => {
+    if (!canvasId.value || manifestAnnotations.value.length === 0) return canvasAnnotations.value
+    const fromManifest = filterAnnotationsByTarget(manifestAnnotations.value, canvasId.value)
+    // keep the same array when nothing is added, so watchers don't fire for nothing
+    if (fromManifest.length === 0) return canvasAnnotations.value
+    return [...canvasAnnotations.value, ...fromManifest]
+  })
+  const annotationsLoading = computed(() => canvasAnnotationsLoading.value || manifestAnnotationsLoading.value)
+  // ids of the external annotation pages behind `annotations` (manifest pages first)
+  const annotationPageIds = computed<string[]>(() => [
+    ...manifestAnnotationPageIds.value,
+    ...canvasAnnotationPageIds.value
+  ])
 
   // Computed lifecycle states - makes watching more semantic
   const isReady = computed(() => manifestLoaded.value && canvasId.value !== null)
@@ -324,6 +376,9 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     images,
     annotations,
     annotationsLoading,
+    annotationPageIds,
+    canvasAnnotations,
+    manifestAnnotations,
     canvas,
     manifest,
     // lifecycle state flags

@@ -1,0 +1,174 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://example.org/iiif/manifest-annotations/manifest.json",
+  "type": "Manifest",
+  "label": {
+    "en": [
+      "Synthetic test manifest: annotation pages on the manifest and on canvases"
+    ]
+  },
+  "items": [
+    {
+      "id": "https://example.org/iiif/manifest-annotations/canvas/c1",
+      "type": "Canvas",
+      "height": 3024,
+      "width": 4032,
+      "items": [
+        {
+          "id": "https://example.org/iiif/manifest-annotations/page/c1-painting",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/manifest-annotations/annotation/c1-image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "height": 3024,
+                "width": 4032,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "profile": "level1",
+                    "type": "ImageService3"
+                  }
+                ]
+              },
+              "target": "https://example.org/iiif/manifest-annotations/canvas/c1"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "https://example.org/iiif/manifest-annotations/page/c1-embedded",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/manifest-annotations/annotation/c1-canvas-page",
+              "type": "Annotation",
+              "motivation": "commenting",
+              "body": {
+                "type": "TextualBody",
+                "value": "On c1, from the canvas page",
+                "language": "en",
+                "format": "text/plain"
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": "https://example.org/iiif/manifest-annotations/canvas/c1",
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "xywh=100,100,200,200"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/manifest-annotations/canvas/c2",
+      "type": "Canvas",
+      "height": 3024,
+      "width": 4032,
+      "items": [
+        {
+          "id": "https://example.org/iiif/manifest-annotations/page/c2-painting",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/manifest-annotations/annotation/c2-image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "height": 3024,
+                "width": 4032,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "profile": "level1",
+                    "type": "ImageService3"
+                  }
+                ]
+              },
+              "target": "https://example.org/iiif/manifest-annotations/canvas/c2"
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "https://example.org/iiif/manifest-annotations/page/c2.json",
+          "type": "AnnotationPage"
+        }
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "id": "https://example.org/iiif/manifest-annotations/page/manifest-embedded",
+      "type": "AnnotationPage",
+      "items": [
+        {
+          "id": "https://example.org/iiif/manifest-annotations/annotation/manifest-page-c1",
+          "type": "Annotation",
+          "motivation": "commenting",
+          "body": {
+            "type": "TextualBody",
+            "value": "On c1, from the manifest page",
+            "language": "en",
+            "format": "text/plain"
+          },
+          "target": {
+            "type": "SpecificResource",
+            "source": "https://example.org/iiif/manifest-annotations/canvas/c1",
+            "selector": {
+              "type": "FragmentSelector",
+              "conformsTo": "http://www.w3.org/TR/media-frags/",
+              "value": "xywh=100,100,200,200"
+            }
+          }
+        },
+        {
+          "id": "https://example.org/iiif/manifest-annotations/annotation/manifest-page-c2",
+          "type": "Annotation",
+          "motivation": "commenting",
+          "body": {
+            "type": "TextualBody",
+            "value": "On c2, from the manifest page",
+            "language": "en",
+            "format": "text/plain"
+          },
+          "target": {
+            "type": "SpecificResource",
+            "source": "https://example.org/iiif/manifest-annotations/canvas/c2",
+            "selector": {
+              "type": "FragmentSelector",
+              "conformsTo": "http://www.w3.org/TR/media-frags/",
+              "value": "xywh=100,100,200,200"
+            }
+          }
+        },
+        {
+          "id": "https://example.org/iiif/manifest-annotations/annotation/manifest-page-manifest",
+          "type": "Annotation",
+          "motivation": "commenting",
+          "body": {
+            "type": "TextualBody",
+            "value": "On the manifest itself",
+            "language": "en",
+            "format": "text/plain"
+          },
+          "target": "https://example.org/iiif/manifest-annotations/manifest.json"
+        }
+      ]
+    }
+  ]
+}
