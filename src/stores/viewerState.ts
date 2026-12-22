@@ -92,7 +92,8 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
   // canvas sequence: the canvas ids in reading order (no paging: one canvas at a time)
   const canvasIds = computed<string[]>(() => {
     if (!manifest.value) return []
-    const [items] = sequenceHelper.getManifestSequence(manifest.value, { disablePaging: true })
+    const normalized = vault.get({ id: manifest.value.id, type: 'Manifest' })
+    const [items] = sequenceHelper.getManifestSequence(normalized, { disablePaging: true })
     if (items.length > 0) return items.map((item) => item.id)
     return manifest.value.items.map((item) => item.id)
   })
