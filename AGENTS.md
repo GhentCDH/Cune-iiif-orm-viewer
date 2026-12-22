@@ -19,7 +19,8 @@ Tailwind 4 (`tailwindcss-primeui`) · SCSS (Dart Sass 1.x) · Vite 8 (Rolldown, 
 
 Use **pnpm** (pinned in `packageManager`). `pnpm-lock.yaml` is what CI uses
 (`--frozen-lockfile`). Do not use npm: it would create a `package-lock.json`, which is gitignored.
-Node 22 is the target (CI and `@tsconfig/node22`); Vite 8 needs Node `^20.19 || >=22.12`.
+Node 22 is the target (CI and `@tsconfig/node22`). The minimum is Node 22.12: `@iiif/helpers` 4,
+`@iiif/parser` 4 and `@vueuse/core` 15 need `>=22`, and Vite 8 needs `>=22.12` on the 22 line.
 
 | Command | Status | Notes |
 |---|---|---|
