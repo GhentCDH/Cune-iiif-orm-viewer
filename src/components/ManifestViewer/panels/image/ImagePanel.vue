@@ -73,12 +73,13 @@
       <div aria-label="Canvas navigation" class="absolute flex right-3 bottom-3 z-50 gap-2">
         <CanvasNavigation
           v-if="viewerState.canvasCount > 1"
+          ref="canvasNavigation"
           :has-previous="viewerState.hasPreviousCanvas"
           :has-next="viewerState.hasNextCanvas"
           :previous-label="canvasLabel(viewerState.previousCanvasId)"
           :next-label="canvasLabel(viewerState.nextCanvasId)"
-          @previous="viewerState.previousCanvas()"
-          @next="viewerState.nextCanvas()"
+          @previous="navigate('previous')"
+          @next="navigate('next')"
         />
         <ViewerSlot name="image-controls-bottom-right" :slot-props="controlsScope(slotProps)" />
       </div>
@@ -93,7 +94,7 @@ import ImageViewerToggle from '@/components/ManifestViewer/panels/image/ui/Image
 import ImageViewerButton from '@/components/ManifestViewer/panels/image/ui/ImageViewerButton.vue'
 import CanvasNavigation from '@/components/ManifestViewer/panels/image/ui/CanvasNavigation.vue'
 import { ImageViewer } from '@/components/ImageViewer'
-import { onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
 import type { TiledImageOptions } from 'openseadragon'
 import { useVault } from '@/lib/useVault.ts'
@@ -156,6 +157,17 @@ const controlsScope = (controls: ImageViewerControls): ImageControlsScope => ({
   canvasIndex: viewerState.canvasIndex,
   canvasCount: viewerState.canvasCount
 })
+
+// The navigation lives inside the ImageViewer, which is rebuilt for every canvas: put the focus
+// back on the new buttons, so keyboard users can keep paging.
+const canvasNavigation = useTemplateRef<InstanceType<typeof CanvasNavigation>>('canvasNavigation')
+
+const navigate = async (direction: 'previous' | 'next') => {
+  if (direction === 'next') viewerState.nextCanvas()
+  else viewerState.previousCanvas()
+  await nextTick()
+  canvasNavigation.value?.focus(direction)
+}
 
 const canvasLabel = (id: string | null): string => {
   if (!id) return ''

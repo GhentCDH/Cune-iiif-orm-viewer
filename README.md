@@ -66,6 +66,8 @@ Slots receive their scope via Vue's provide/inject mechanism. Each slot is passe
 | `image-controls-top` | `ImageControlsScope` | Appended after annotation toggle (top-left overlay) |
 | `image-controls-bottom-right` | `ImageControlsScope` | Appended after the previous/next canvas buttons (bottom-right overlay; the buttons only show when the manifest has more than one canvas) |
 
+The image viewer is rebuilt when the canvas changes, and the content of these slots with it: keep any state your slot content needs in the host, not in the slot's components.
+
 ### `ImageControlsScope`
 
 | Property | Type | Description |
@@ -78,7 +80,7 @@ Slots receive their scope via Vue's provide/inject mechanism. Each slot is passe
 | `osd` | `any` | Raw OpenSeadragon viewer instance |
 | `previousCanvas` | `() => void` | Go to the previous canvas (does nothing on the first) |
 | `nextCanvas` | `() => void` | Go to the next canvas (does nothing on the last) |
-| `canvasIndex` | `number` | Index of the current canvas in the manifest's sequence |
+| `canvasIndex` | `number` | Zero-based index of the current canvas in the manifest's sequence (-1 if the current canvas is not in it) |
 | `canvasCount` | `number` | Number of canvases in the sequence |
 
 ### Example

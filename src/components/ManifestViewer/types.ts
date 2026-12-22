@@ -60,5 +60,6 @@ export interface ImageControlsScope {
 export type ManifestViewerSlots = {
   'image-controls-bottom'?: (scope: ImageControlsScope) => any
   'image-controls-top'?: (scope: ImageControlsScope) => any
+  // unknown rather than any (no-explicit-any); align the others when the slots are renamed
   'image-controls-bottom-right'?: (scope: ImageControlsScope) => unknown
 }

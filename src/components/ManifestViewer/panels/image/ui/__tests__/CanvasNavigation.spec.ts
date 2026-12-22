@@ -54,4 +54,27 @@ describe('CanvasNavigation', () => {
     await buttons(wrapper).next.trigger('click')
     expect(wrapper.emitted('next')).toBeUndefined()
   })
+
+  it('focuses the requested button, or the other one when it is disabled', () => {
+    const wrapper = mount(CanvasNavigation, {
+      props: { hasPrevious: true, hasNext: false },
+      global: { plugins: [PrimeVue] },
+      attachTo: document.body
+    })
+    const { previous } = buttons(wrapper)
+    wrapper.vm.focus('next')
+    expect(document.activeElement).toBe(previous.element)
+    wrapper.unmount()
+  })
+
+  it('focuses the button in the direction that was used', () => {
+    const wrapper = mount(CanvasNavigation, {
+      props: { hasPrevious: true, hasNext: true },
+      global: { plugins: [PrimeVue] },
+      attachTo: document.body
+    })
+    wrapper.vm.focus('next')
+    expect(document.activeElement).toBe(buttons(wrapper).next.element)
+    wrapper.unmount()
+  })
 })
