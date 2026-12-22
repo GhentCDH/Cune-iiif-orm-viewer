@@ -100,6 +100,7 @@ import { useVault } from '@/lib/useVault.ts'
 import { useImageHelper } from '@/lib/useImageHelper.ts'
 import type { ImageControlsScope, Layer } from '@/components/ManifestViewer/types.ts'
 import { getLocalizedValue, type LocalizedValue } from '@/lib/LocalizationHelper.ts'
+import { applyLayerOpacity } from '@/lib/LayerHelper.ts'
 import type { Canvas } from '@iiif/parser/presentation-3/types'
 
 type TiledImageOptionsWithId = TiledImageOptions & { id?: string }
@@ -240,10 +241,7 @@ watch(
     viewerState.layers.map((l: Layer) => ({ id: l.id, enabled: l.enabled, opacity: l.opacity })),
   () => {
     // update tile sources opacity based on layer settings
-    tileSources.value.forEach((tileSource: TiledImageOptionsWithId) => {
-      const layer = viewerState.layers.find((l: Layer) => l.id === tileSource.id)
-      tileSource.opacity = layer?.enabled ? (layer.opacity ?? 1) : 0
-    })
+    applyLayerOpacity(tileSources.value, viewerState.layers)
   },
   { deep: true }
 )
