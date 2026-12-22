@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import DOMPurify from 'dompurify'
-import { detectHtml, nl2br, sanitizeHtml, sanitizeRichHtml } from '@/lib/HtmlUtility.ts'
+import {
+  detectHtml,
+  isHttpUrl,
+  nl2br,
+  sanitizeHtml,
+  sanitizeRichHtml
+} from '@/lib/HtmlUtility.ts'
 
 describe('detectHtml', () => {
   it('is true only when the text starts with < and ends with >', () => {
@@ -118,4 +124,24 @@ it("doesn't change DOMPurify's settings for other callers", () => {
   expect(DOMPurify.sanitize('<a href="https://example.org" target="_blank">x</a>', strict)).toBe(
     '<a href="https://example.org">x</a>'
   )
+})
+
+describe('isHttpUrl', () => {
+  it('accepts http and https urls', () => {
+    expect(isHttpUrl('https://a.b/c')).toBe(true)
+    expect(isHttpUrl('http://x')).toBe(true)
+    expect(isHttpUrl('HTTPS://A.B/')).toBe(true)
+  })
+
+  it('rejects other schemes, relative urls and non-strings', () => {
+    expect(isHttpUrl('javascript:alert(1)')).toBe(false)
+    expect(isHttpUrl('data:image/png;base64,x')).toBe(false)
+    expect(isHttpUrl('mailto:a@b')).toBe(false)
+    expect(isHttpUrl('/relative')).toBe(false)
+    expect(isHttpUrl('https://a.b/c d')).toBe(false)
+    expect(isHttpUrl('')).toBe(false)
+    expect(isHttpUrl(null)).toBe(false)
+    expect(isHttpUrl(undefined)).toBe(false)
+    expect(isHttpUrl(42)).toBe(false)
+  })
 })
