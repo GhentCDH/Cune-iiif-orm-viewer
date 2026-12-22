@@ -25,7 +25,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        api: 'modern-compiler',
         silenceDeprecations: ['import', 'global-builtin']
       }
     }
@@ -33,9 +32,11 @@ export default defineConfig({
   build: {
     copyPublicDir: false,
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       formats: ['es'],
       fileName: 'cune-iiif-orm-viewer',
+      // Vite 6+ names the CSS after the package; keep `style.css` for the `./style.css` export
+      cssFileName: 'style',
     },
     rollupOptions: {
       external: [

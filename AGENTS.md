@@ -11,42 +11,46 @@ and metadata side by side, with hover sync between image annotations and transli
 signs. It is published to npm and consumed by host apps. `demo/` is a small standalone app
 used for development.
 
-Stack: Vue 3.5 (`<script setup>`, Composition API) · TypeScript · Pinia · PrimeVue 4 ·
-Tailwind 4 (`tailwindcss-primeui`) · SCSS · Vite 5 (library mode) · `@iiif/helpers` Vault ·
-OpenSeadragon 5 · Annotorious 3.5 · splitpanes · DOMPurify.
+Stack: Vue 3.5 (`<script setup>`, Composition API) · TypeScript 6 · Pinia · PrimeVue 4 ·
+Tailwind 4 (`tailwindcss-primeui`) · SCSS (Dart Sass 1.x) · Vite 8 (Rolldown, library mode) ·
+`@iiif/helpers` Vault · OpenSeadragon 5 · Annotorious 3.5 · splitpanes · DOMPurify.
 
 ## Commands
 
 Use **pnpm** (pinned in `packageManager`). `pnpm-lock.yaml` is what CI uses
 (`--frozen-lockfile`); `package-lock.json` is a stray npm lockfile: do not use npm or update it.
+Node 22 is the target (CI and `@tsconfig/node22`); Vite 8 needs Node `^20.19 || >=22.12`.
 
 | Command | Status | Notes |
 |---|---|---|
 | `pnpm install` | works | |
 | `pnpm dev` | works | Demo app (`demo/vite.config.ts`), Vite on :5173. Load a manifest with `?iiif-content=<manifest-url>`; example URLs are in `demo/App.vue`. |
-| `pnpm build-only` | works | Library build to `dist/` (ES module + `style.css` + `.d.ts`). **This is the verification step; CI runs only this.** |
-| `pnpm build-demo` | works | Demo build to `demo/dist/`. |
-| `pnpm build` | **broken** | Runs `type-check` in parallel, which fails (see below). |
-| `pnpm type-check` | **broken** | `vue-tsc` 2.1.10 is incompatible with TypeScript 5.9 (`Search string not found: "/supportedTSExtensions…"`). |
-| `pnpm lint` | **broken** | ESLint 10 dropped `.eslintrc.cjs` and `--ignore-path`. Also runs with `--fix`, so it would rewrite files. |
+| `pnpm build-only` | works | Library build to `dist/` (`cune-iiif-orm-viewer.js` + `style.css` + `.d.ts`). **CI runs only this.** |
+| `pnpm build-demo` | works | Demo build to `demo/dist/`; `pnpm preview` serves it. |
+| `pnpm type-check` | runs, fails | `vue-tsc --build`. Fails on known errors only (see baseline below). |
+| `pnpm build` | fails | `type-check` + `build-only` in parallel, so it fails with `type-check`. |
+| `pnpm lint` / `pnpm lint:fix` | runs, fails | ESLint 10 flat config (`eslint.config.ts`). About 68 existing violations; `lint` only checks, `lint:fix` rewrites. |
 | `pnpm format` | works, but don't | `prettier --write src/` reformats ~37 files that don't follow the config yet, so the diff becomes noise. |
 
 There is **no test suite**.
 
 ### How to verify a change
 
-1. `pnpm build-only` must succeed. `vite-plugin-dts` prints TypeScript diagnostics during the
-   build without failing it. That output is the de facto type check. Baseline (v0.9.5):
-   - about 64 errors in `node_modules/cune-iiif-orm-atf-utils/**`: dependency noise, ignore them;
-   - 1 error in `src/components/VueOpenSeadragon/VueOpenSeadragon.vue` (`adapter: W3CImageFormat('')`
-     type mismatch): known.
-   - **Your change must not add errors under `src/`.** Filter them with:
-     `pnpm -s build-only 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^src/.*TS[0-9]+'`
-2. For UI or behaviour changes, run `pnpm dev`, load one of the example manifests and check the
-   affected panel in a browser. Check the console as well.
+1. `pnpm build-only` must succeed.
+2. `pnpm type-check`: **your change must not add errors.** Known baseline:
+   - ~20 errors in `cune-iiif-orm-atf-utils` (we import its raw sources): dependency noise, fix
+     them in that repo, not here;
+   - `src/components/ImageViewer/ImageViewer.vue` (`:annotationStyle` styler type) and
+     `src/components/VueOpenSeadragon/VueOpenSeadragon.vue` (`adapter: W3CImageFormat('')`): both
+     are Annotorious typing mismatches.
+3. `pnpm lint`: don't add new violations in files you touch.
+4. For UI or behaviour changes, run `pnpm dev`, load one of the example manifests and check the
+   affected panel in a browser. Check the console as well. Expected, pre-existing console noise:
+   "Discarded 5 invalid annotations", the OpenSeadragon WebGL "tainted data" warning, and a 404
+   for `/favicon.ico`.
 
-Do not fix the broken tooling (vue-tsc, ESLint flat config) as a side effect of another task.
-Propose it as a separate change.
+Do not fix the existing type or lint errors as a side effect of another task. Propose that as a
+separate change.
 
 ## Repository map
 
@@ -173,6 +177,8 @@ These come from the data model the manifests use. Match them exactly. `motivatio
   its **raw source** (`cune-iiif-orm-atf-utils/src/components/ATFTokenizer.vue`, `/src/lib/…`).
   Its TS errors in the build output are expected. Don't try to fix them here; that package lives
   in its own repo.
+- `build.lib.cssFileName: 'style'` keeps the CSS at `dist/style.css` (Vite 6+ would otherwise name
+  it after the package), which the `./style.css` export in `package.json` depends on.
 - The library does **not** install PrimeVue or Pinia. The host app must `app.use(createPinia())`,
   install PrimeVue with a theme, and import `@ghentcdh/cune-iiif-orm-viewer/style.css` and
   `primeicons/primeicons.css` (see `demo/app.ts`).
@@ -210,7 +216,7 @@ These come from the data model the manifests use. Match them exactly. `motivatio
 
 ## Known issues (don't fix incidentally; mention them if relevant)
 
-- `pnpm type-check`, `pnpm build` and `pnpm lint` are broken (see Commands).
+- `pnpm type-check`, `pnpm build` and `pnpm lint` run but fail on existing errors (see Commands).
 - The `verbose` prop of `ManifestViewer` is never passed to the store (`setVerbose` is not called)
   and the store defaults `verbose` to `true`, so store logging is always on.
 - `useViewerState` returns `any`.
