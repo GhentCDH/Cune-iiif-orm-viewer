@@ -92,7 +92,7 @@ src/
   lib/
     useVault.ts                  Singleton IIIF Vault (markRaw)
     useCanvasHelper.ts           Images and Choice (layer) extraction from canvases
-    useAnnotationHelper.ts       Loads annotation pages for a canvas, filters by target
+    useAnnotationHelper.ts       Loads a canvas's or manifest's annotation pages (embedded used as is), filters by target
     useImageHelper.ts            Image resource / ImageService lookup, IIIF Image API thumbnails
     useManifestHelper.ts         Localized metadata
     LocalizationHelper.ts        IIIF language-map helpers: always use these for labels
@@ -129,10 +129,17 @@ the store and `src/lib`.
   against the `return { … }` block at the bottom of `viewerState.ts`.
 - Mutate through the store's actions (`setLayerPreset`, `updateLayerOpacity`, `setZoom`, …). When
   you add state, export it from the store's return object.
-- Large IIIF objects stay **non-deep-reactive**: `manifest` and `annotations` are `shallowRef`, and
-  the Vault is `markRaw`. Don't switch these to `ref`/`reactive`.
+- Large IIIF objects stay **non-deep-reactive**: `manifest`, `canvasAnnotations` and
+  `manifestAnnotations` are `shallowRef`, and the Vault is `markRaw`. Don't switch these to
+  `ref`/`reactive`.
 - **Async data:** never use `computed(async …)`. Use `watch` + `shallowRef` + a loading flag
-  (see how `annotations` / `annotationsLoading` are loaded).
+  (see how `canvasAnnotations` / `manifestAnnotations` are loaded), and drop a result whose canvas
+  or manifest is no longer current.
+- **Annotations** come from the current canvas's pages (`canvasAnnotations`, reloaded per canvas)
+  and the manifest's own pages (`manifestAnnotations`, loaded once per manifest). `annotations`
+  is a computed of both, restricted to the current canvas: panels read that.
+  `annotationPageIds` lists the external pages behind it. Embedded pages are never fetched, and a
+  failing page only logs a `console.warn`.
 - Prefer watching the semantic lifecycle flags `isReady`, `hasImages`, `hasLayers` and
   `hasAnnotations` over raw arrays. State changes propagate through reactive watchers, not an
   event bus. Keep it that way.
