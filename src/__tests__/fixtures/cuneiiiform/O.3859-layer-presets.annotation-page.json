@@ -1,0 +1,91 @@
+{
+    "@context": [
+        "https://w3id.org/cune-iiif-orm/ontology.jsonld",
+        "http://iiif.io/api/presentation/3/context.json"
+    ],
+    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-layer-presets.json",
+    "type": "AnnotationPage",
+    "label": {
+        "en": [
+            "Layer presets"
+        ]
+    },
+    "items": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation/O.3859-layer-preset1.json",
+            "type": "Annotation",
+            "motivation": "supplementing",
+            "body": [
+                {
+                    "type": "LayerPreset",
+                    "label": {
+                        "en": [
+                            "Color"
+                        ]
+                    },
+                    "preset": [
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorA/full/full/0/default.jpg",
+                            "opacity": 1
+                        }
+                    ]
+                }
+            ],
+            "target": [
+                "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+            ]
+        },
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation/O.3859-layer-preset2.json",
+            "type": "Annotation",
+            "motivation": "supplementing",
+            "body": [
+                {
+                    "type": "LayerPreset",
+                    "label": {
+                        "en": [
+                            "Sketch"
+                        ]
+                    },
+                    "preset": [
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Hard/full/full/0/default.jpg",
+                            "opacity": 1
+                        }
+                    ]
+                }
+            ],
+            "target": [
+                "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+            ]
+        },
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation/O.3859-layer-preset3.json",
+            "type": "Annotation",
+            "motivation": "supplementing",
+            "body": [
+                {
+                    "type": "LayerPreset",
+                    "label": {
+                        "en": [
+                            "Combined"
+                        ]
+                    },
+                    "preset": [
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_ColorA/full/full/0/default.jpg",
+                            "opacity": 1
+                        },
+                        {
+                            "id": "https://iiif.ghentcdh.ugent.be/iiif/images/cune-iiif-orm:testset:O.3859:O.3859_Sketch01Hard/full/full/0/default.jpg",
+                            "opacity": 0.2
+                        }
+                    ]
+                }
+            ],
+            "target": [
+                "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+            ]
+        }
+    ]
+}

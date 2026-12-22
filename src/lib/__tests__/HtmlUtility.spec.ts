@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { detectHtml, nl2br, sanitizeHtml, sanitizeRichHtml } from '@/lib/HtmlUtility.ts'
+
+describe('detectHtml', () => {
+  it('is true only when the text starts with < and ends with >', () => {
+    expect(detectHtml('<p>Tablet</p>')).toBe(true)
+    expect(detectHtml('<b>bold</b> text')).toBe(false)
+    expect(detectHtml('plain text')).toBe(false)
+    expect(detectHtml(' <p>leading space</p>')).toBe(false)
+    expect(detectHtml('')).toBe(false)
+    expect(detectHtml(null)).toBe(false)
+    expect(detectHtml(undefined)).toBe(false)
+  })
+})
+
+describe('sanitizeHtml', () => {
+  it('removes scripts and event handlers', () => {
+    const html = sanitizeHtml('<p onclick="alert(1)">Hi<script>alert(1)</script></p>')
+    expect(html).toBe('<p>Hi</p>')
+  })
+
+  it('keeps links and images with allowed attributes', () => {
+    expect(sanitizeHtml('<a href="https://example.org" target="_blank">link</a>')).toContain(
+      'href="https://example.org"'
+    )
+    expect(sanitizeHtml('<img src="https://example.org/a.jpg" alt="a">')).toBe(
+      '<img src="https://example.org/a.jpg" alt="a">'
+    )
+  })
+
+  it('drops javascript: urls and tags outside the IIIF set', () => {
+    expect(sanitizeHtml('<a href="javascript:alert(1)">x</a>')).toBe('<a>x</a>')
+    // nested disallowed tags go too (happy-dom gets this wrong, hence jsdom)
+    expect(sanitizeHtml('<div><h1>Title</h1></div>')).toBe('Title')
+    expect(sanitizeHtml('<table><tr><td>cell</td></tr></table>')).toBe('cell')
+  })
+})
+
+describe('sanitizeRichHtml', () => {
+  it('keeps structural tags but still strips scripts', () => {
+    expect(sanitizeRichHtml('<div><h1>Title</h1><script>x</script></div>')).toBe(
+      '<div><h1>Title</h1></div>'
+    )
+  })
+})
+
+describe('nl2br', () => {
+  it('turns newlines into <br />', () => {
+    expect(nl2br('a\nb')).toBe('a<br />b')
+    expect(nl2br(null)).toBe('')
+  })
+})

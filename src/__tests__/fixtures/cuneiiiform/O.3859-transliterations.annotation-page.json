@@ -1,0 +1,31 @@
+{
+    "@context": [
+        "https://w3id.org/cune-iiif-orm/ontology.jsonld",
+        "http://iiif.io/api/presentation/3/context.json"
+    ],
+    "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation-page/O.3859-transliterations.json",
+    "type": "AnnotationPage",
+    "label": {
+        "en": [
+            "Transliterations"
+        ]
+    },
+    "items": [
+        {
+            "id": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/annotation/O.3859-transliteration.json",
+            "type": "Annotation",
+            "motivation": "describing",
+            "body": [
+                {
+                    "type": "TextualBody",
+                    "value": "@tablet\n@obverse\n1. [a-na na]-s,i2-ir na-pi2-isz-tim ga-mi#-[li]- ia#\n2. qi2-bi2-ma \n3. um-ma a-hu-szu-nu-ma \n4. {d}UTU u3 {d}NIN.GAL.AN.NA asz-szum-ia da-ri-isz u4-mi \n5. li-ba-al-li-t,u2-ka\n6. ul-la-nu-uk-ka a-ba-am a-ha-am \n7. ga-ar-ra-am na-ah-ra-ra-am \n8. u3 ti-il-la-ta-am u2-ul i-szu \n9. i-na hu-ur-ra-a-a-i-im \n10. ta-ag-mi-la-an-ni u3 gi-mi-il \n11. na-pi2-isz-ti-ia e-li-ia ti-szu \n12. qa2-ta-tu-ma ta-ag-da-am-la-an-ni \n13. u3 i-na-an-na me-te-qa2-am szu#-ti-qa2-an-ni-ma \n14. a-na wa-ar-ki-a-at# u4-mi-im \n15. mu-ba-al#-li#-t,u3-um lu-u2 szu-um-ka \n@bottom\n16. a-wa-tam isz-me-e-ma \n17. ih-ta-a-asz\n@reverse \n18. a-na a-wa-at i-qa2-ab-bu-kum \n19. la ta-al-la-ak-ma la ta-ha-at,-t,i-a#-[an-ni] \n20. i-na usz!(is)-me-e-tim-ma li-gu-ru-nim \n21. mi-nam te-le-eq-qe2 \n22. bu-ul-li-t,a-an-ni-ma \n23. lu-u2 SAG.IR3-ka a-na-ku \n24. a-na wa-ar-ki-at u4-mi-im \n25. ki-nu-nu-um la i-bi-il-li-ma \n26. la i-t,a-ap-pi2-lu-u2-ka \n27. a-na-at,-t,a-al-ma ga-ma-la-am \n28. u3 bu-ul-lu-t,a-am te-li-i \n29. ha#-bi-it-ma szu-ta-ar-ri-ih\n30. [a]-na at-hu-tim u2-ul ma-t,a-a-nu \n31. asz-szum DUMU.MESZ ah-hi a-bi-ni \n32. ma-di-isz id-da-al-pu-ni-in-ni \n@top \n33. mu-szi a-di ur-ri-im \n34. ba-ba-am i-na-as,-s,a-ru-nim \n35. [i-na na]-pi2#-isz#-ti-szu-nu t,u3-bu-um-ma#\n@left \n36. a#-me#-er#-ka li-ba-ta-an-ni",
+                    "format": "text/x-atf",
+                    "purpose": "transliterating"
+                }
+            ],
+            "target": [
+                "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/canvas/0001"
+            ]
+        }
+    ]
+}
