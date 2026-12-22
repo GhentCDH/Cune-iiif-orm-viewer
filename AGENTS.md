@@ -25,12 +25,12 @@ Node 22 is the target (CI and `@tsconfig/node22`); Vite 8 needs Node `^20.19 || 
 |---|---|---|
 | `pnpm install` | works | |
 | `pnpm dev` | works | Demo app (`demo/vite.config.ts`), Vite on :5173. Load a manifest with `?iiif-content=<manifest-url>`; example URLs are in `demo/App.vue`. |
-| `pnpm build-only` | works | Library build to `dist/` (`cune-iiif-orm-viewer.js` + `style.css` + `.d.ts`). **CI runs only this.** |
+| `pnpm build-only` | works | Library build to `dist/` (`cune-iiif-orm-viewer.js` + `style.css` + `.d.ts`). CI runs this after `pnpm test`. |
 | `pnpm build-demo` | works | Demo build to `demo/dist/`; `pnpm preview` serves it. |
 | `pnpm type-check` | runs, fails | `vue-tsc --build`. Fails on known errors only (see baseline below). |
 | `pnpm build` | fails | `type-check` + `build-only` in parallel, so it fails with `type-check`. |
 | `pnpm lint` / `pnpm lint:fix` | runs, fails | ESLint 10 flat config (`eslint.config.ts`). About 68 existing violations; `lint` only checks, `lint:fix` rewrites. |
-| `pnpm test` / `pnpm test:watch` | works | Vitest 5 (`vitest.config.ts`, jsdom). `test` runs once, `test:watch` reruns on changes. |
+| `pnpm test` / `pnpm test:watch` | works | Vitest 5 (`vitest.config.ts`, jsdom). `test` runs once, `test:watch` reruns on changes. CI runs `test` before the build. |
 | `pnpm format` | works, but don't | `prettier --write src/` reformats ~37 files that don't follow the config yet, so the diff becomes noise. |
 
 ### Tests
@@ -248,5 +248,5 @@ These come from the data model the manifests use. Match them exactly. `motivatio
   named `<type>/<topic>` (e.g. `fix/viewport_events`) and is merged via PR into `main`.
 - Releases: `pnpm version <patch|minor>` creates the version commit (message is the bare
   version, e.g. `0.9.5`) and a `v*` tag. Pushing the tag triggers `.github/workflows/publish.yml`,
-  which builds and publishes to npm. **Agents must not bump versions, push tags, publish or deploy
-  the demo** unless explicitly asked.
+  which runs the tests, builds and publishes to npm (a failing test stops the release). **Agents
+  must not bump versions, push tags, publish or deploy the demo** unless explicitly asked.
