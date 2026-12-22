@@ -223,6 +223,9 @@ const initViewer = () => {
     return
   }
 
+  // the showAnnotations watcher only reacts to changes: apply the initial value
+  annotorious.setVisible(showAnnotations.value)
+
   // Add event listeners
   annotorious.on('clickAnnotation', (anno: W3CImageAnnotation, e: PointerEvent) => {
     verbose.value && console.log('* osd: emit clickiAnnotation event', anno)

@@ -5,6 +5,7 @@ import { Vault } from '@iiif/helpers/vault'
 import {
   createTestVault,
   FIXTURES,
+  cookbookManifest,
   O3859_MANIFEST,
   readFixture,
   SYNTHETIC_MANIFEST,
@@ -34,6 +35,10 @@ const O3859_PAGE = (name: string) =>
 const C1 = syntheticId('canvas/c1')
 const C2 = syntheticId('canvas/c2')
 const C2_PAGE = syntheticId('page/c2.json')
+const BOOK = cookbookManifest('0009-book-1')
+const page = (n: number) => `https://iiif.io/api/cookbook/recipe/0009-book-1/canvas/p${n}`
+const INDIVIDUALS = 'https://iiif.io/api/cookbook/recipe/0011-book-3-behavior/manifest-individuals.json'
+const view = (n: number) => `https://iiif.io/api/cookbook/recipe/0011-book-3-behavior/canvas/v${n}`
 
 type Store = {
   annotations: { id: string }[]
@@ -43,6 +48,27 @@ type Store = {
   canvasId: string | null
   loadManifest: (id: string) => Promise<void>
   setCanvasId: (id: string) => void
+  canvasIds: string[]
+  canvasIndex: number
+  canvasCount: number
+  hasPreviousCanvas: boolean
+  hasNextCanvas: boolean
+  previousCanvasId: string | null
+  nextCanvasId: string | null
+  previousCanvas: () => void
+  nextCanvas: () => void
+  goToCanvas: (id: string) => void
+  viewPort: { center: { x: number | null; y: number | null }; zoom: number; rotation: number }
+  setZoom: (zoom: number) => void
+  setRotation: (rotation: number) => void
+  setCenter: (x: number, y: number) => void
+  layerPreset: unknown
+  setLayerPreset: (preset: { id: string; label: string; layerStates: [] }) => void
+  hoveredAnnotationIds: string[]
+  setHoveredAnnotationIds: (ids: string[]) => void
+  selectedAnnotationIds: string[]
+  showAnnotations: boolean
+  atfLevel: string
 }
 
 const ids = (store: Store) => store.annotations.map((a) => a.id)
@@ -156,5 +182,102 @@ describe('viewerState annotations', () => {
       syntheticId('annotation/manifest-page-c1')
     ])
     expect(store.annotationPageIds).toEqual([])
+  })
+})
+
+describe('viewerState canvas navigation', () => {
+  const INITIAL_VIEWPORT = { center: { x: null, y: null }, zoom: 1, rotation: 0 }
+
+  it('reads the canvas sequence of a multi-canvas manifest', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(BOOK)
+    expect(store.canvasIds).toEqual([1, 2, 3, 4, 5].map(page))
+    expect(store.canvasId).toBe(page(1))
+    expect(store.canvasIndex).toBe(0)
+    expect(store.canvasCount).toBe(5)
+    expect(store.hasPreviousCanvas).toBe(false)
+    expect(store.hasNextCanvas).toBe(true)
+    expect(store.previousCanvasId).toBeNull()
+    expect(store.nextCanvasId).toBe(page(2))
+  })
+
+  it('moves to the next and previous canvas and stops at the ends', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(BOOK)
+    for (let i = 0; i < 4; i++) store.nextCanvas()
+    expect(store.canvasId).toBe(page(5))
+    expect(store.canvasIndex).toBe(4)
+    expect(store.hasNextCanvas).toBe(false)
+    expect(store.nextCanvasId).toBeNull()
+
+    store.nextCanvas()
+    expect(store.canvasId).toBe(page(5))
+
+    store.previousCanvas()
+    expect(store.canvasId).toBe(page(4))
+    expect(store.hasPreviousCanvas).toBe(true)
+    expect(store.previousCanvasId).toBe(page(3))
+  })
+
+  it('goes to a canvas of the sequence and ignores unknown ids', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(INDIVIDUALS)
+    expect(store.canvasIds).toEqual([1, 2, 3, 4].map(view))
+
+    store.goToCanvas(view(3))
+    expect(store.canvasId).toBe(view(3))
+    expect(store.canvasIndex).toBe(2)
+
+    store.setZoom(2)
+    store.goToCanvas('https://example.org/unknown')
+    expect(store.canvasId).toBe(view(3))
+    expect(store.viewPort.zoom).toBe(2)
+  })
+
+  it('has no previous or next canvas in a single-canvas manifest', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(O3859_MANIFEST)
+    expect(store.canvasCount).toBe(1)
+    expect(store.canvasIndex).toBe(0)
+    expect(store.hasPreviousCanvas).toBe(false)
+    expect(store.hasNextCanvas).toBe(false)
+  })
+
+  it('resets the canvas state and keeps the preferences when the canvas changes', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(BOOK)
+    store.setZoom(3)
+    store.setRotation(90)
+    store.setCenter(1, 2)
+    store.setLayerPreset({ id: 'preset', label: 'Preset', layerStates: [] })
+    store.setHoveredAnnotationIds(['x'])
+    store.selectedAnnotationIds = ['y']
+    store.showAnnotations = false
+    store.atfLevel = 'line'
+
+    store.nextCanvas()
+
+    expect(store.viewPort).toEqual(INITIAL_VIEWPORT)
+    expect(store.layerPreset).toBeNull()
+    expect(store.hoveredAnnotationIds).toEqual([])
+    expect(store.selectedAnnotationIds).toEqual([])
+    expect(store.showAnnotations).toBe(false)
+    expect(store.atfLevel).toBe('line')
+  })
+
+  it('starts a newly opened manifest with a fresh viewport', async () => {
+    useTestVault()
+    const store = createStore()
+    await store.loadManifest(BOOK)
+    store.setZoom(3)
+    store.setRotation(180)
+    await store.loadManifest(INDIVIDUALS)
+    expect(store.canvasId).toBe(view(1))
+    expect(store.viewPort).toEqual(INITIAL_VIEWPORT)
   })
 })

@@ -1,5 +1,6 @@
-import { ref, shallowRef, computed, type Ref, type ComputedRef, watch } from 'vue'
+import { ref, shallowRef, computed, type Ref, type ComputedRef, watch, onWatcherCleanup } from 'vue'
 import { defineStore } from 'pinia'
+import { createSequenceHelper } from '@iiif/helpers'
 
 import { useVault } from '@/lib/useVault.ts'
 import { useCanvasHelper } from '@/lib/useCanvasHelper.ts'
@@ -31,6 +32,7 @@ const vault = useVault()
 const { getAllImages, getChoices } = useCanvasHelper(vault)
 const { createImageThumbnail } = useImageHelper(vault)
 const { getCanvasAnnotations, getManifestAnnotations, filterAnnotationsByTarget } = useAnnotationHelper(vault)
+const sequenceHelper = createSequenceHelper(vault)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: ViewerPanelStateList): any => {
@@ -62,13 +64,15 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
   const atfLevel = ref('sign')
 
   const layers: Ref<Layer[]> = ref([])
+
+  // canvas state: belongs to the current canvas and is reset by resetCanvasState() when the
+  // canvas changes. Add new canvas-scoped state here, with a line in resetCanvasState().
   const layerPreset = ref<LayerPreset|null>(null)
 
   const hoveredAnnotationIds = ref<string[]>([])
   const selectedAnnotationIds = ref<string[]>([])
 
-  // viewport state
-  const viewPort = ref<Viewport>({
+  const initialViewport = (): Viewport => ({
     center: {
       x: null,
       y: null,
@@ -76,6 +80,35 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     zoom: 1,
     rotation: 0
   })
+  const viewPort = ref<Viewport>(initialViewport())
+
+  const resetCanvasState = () => {
+    layerPreset.value = null
+    hoveredAnnotationIds.value = []
+    selectedAnnotationIds.value = []
+    viewPort.value = initialViewport()
+  }
+
+  // canvas sequence: the canvas ids in reading order (no paging: one canvas at a time)
+  const canvasIds = computed<string[]>(() => {
+    if (!manifest.value) return []
+    const normalized = vault.get({ id: manifest.value.id, type: 'Manifest' })
+    const [items] = sequenceHelper.getManifestSequence(normalized, { disablePaging: true })
+    if (items.length > 0) return items.map((item) => item.id)
+    return manifest.value.items.map((item) => item.id)
+  })
+  const canvasCount = computed(() => canvasIds.value.length)
+  const canvasIndex = computed(() =>
+    canvasId.value ? canvasIds.value.indexOf(canvasId.value) : -1
+  )
+  const previousCanvasId = computed<string | null>(() =>
+    canvasIndex.value > 0 ? canvasIds.value[canvasIndex.value - 1] ?? null : null
+  )
+  const nextCanvasId = computed<string | null>(() =>
+    canvasIndex.value !== -1 ? canvasIds.value[canvasIndex.value + 1] ?? null : null
+  )
+  const hasPreviousCanvas = computed(() => previousCanvasId.value !== null)
+  const hasNextCanvas = computed(() => nextCanvasId.value !== null)
 
   // image resources on the current canvas
   const images = computed(() => {
@@ -135,6 +168,9 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       return
     }
 
+    let cancelled = false
+    onWatcherCleanup(() => (cancelled = true))
+
     verbose.value && console.log('Loading annotations for canvas', newCanvasId)
     canvasAnnotationsLoading.value = true
     let result: AnnotationLoadResult = { annotations: [], externalPageIds: [] }
@@ -144,7 +180,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       console.error('Failed to load annotations for canvas', newCanvasId, error)
     }
     // the canvas changed while loading: that load owns the state now
-    if (canvasId.value !== newCanvasId) return
+    if (cancelled) return
     canvasAnnotations.value = result.annotations
     canvasAnnotationPageIds.value = result.externalPageIds
     canvasAnnotationsLoading.value = false
@@ -159,6 +195,9 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       return
     }
 
+    let cancelled = false
+    onWatcherCleanup(() => (cancelled = true))
+
     const newManifestId = newManifest.id
     manifestAnnotationsLoading.value = true
     let result: AnnotationLoadResult = { annotations: [], externalPageIds: [] }
@@ -168,7 +207,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       console.error('Failed to load annotations for manifest', newManifestId, error)
     }
     // the manifest changed while loading
-    if (manifest.value?.id !== newManifestId) return
+    if (cancelled) return
     manifestAnnotations.value = result.annotations
     manifestAnnotationPageIds.value = result.externalPageIds
     manifestAnnotationsLoading.value = false
@@ -200,8 +239,23 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     manifestId.value = id
   }
 
+  // every canvas change goes through here, so the canvas state is reset before the next render
   const setCanvasId = (id: string): void => {
+    if (canvasId.value === id) return
+    resetCanvasState()
     canvasId.value = id
+  }
+
+  const goToCanvas = (id: string): void => {
+    if (canvasIds.value.includes(id)) setCanvasId(id)
+  }
+
+  const previousCanvas = (): void => {
+    if (previousCanvasId.value) setCanvasId(previousCanvasId.value)
+  }
+
+  const nextCanvas = (): void => {
+    if (nextCanvasId.value) setCanvasId(nextCanvasId.value)
   }
 
   // panel state actions
@@ -323,13 +377,12 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       manifestId.value = id
       manifest.value = manifestObject as Manifest
 
-      const canvasIds = manifestObject.items.map(item => item.id)
-      if (canvasIds.length === 0) {
+      const firstCanvasId = canvasIds.value[0]
+      if (!firstCanvasId) {
         throw new Error('Manifest has no canvases')
       }
 
-      // @ts-ignore
-      canvasId.value = canvasIds[0]
+      setCanvasId(firstCanvasId)
       manifestLoaded.value = true
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : 'Unknown error'
@@ -373,6 +426,18 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     manifestLoaded,
     loadManifest,
     setCanvasId,
+    // canvas navigation
+    canvasIds,
+    canvasIndex,
+    canvasCount,
+    previousCanvasId,
+    nextCanvasId,
+    hasPreviousCanvas,
+    hasNextCanvas,
+    previousCanvas,
+    nextCanvas,
+    goToCanvas,
+    resetCanvasState,
     images,
     annotations,
     annotationsLoading,
@@ -405,6 +470,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     // annotations
     hoveredAnnotationIds,
     setHoveredAnnotationIds,
+    selectedAnnotationIds,
     clearHoveredAnnotationIds,
     showAnnotations,
     // transliteration panel

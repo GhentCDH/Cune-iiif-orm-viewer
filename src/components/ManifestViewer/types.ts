@@ -51,9 +51,15 @@ export interface ImageControlsScope {
   rotateLeft: () => void
   rotateRight: () => void
   osd: any
+  previousCanvas: () => void
+  nextCanvas: () => void
+  canvasIndex: number
+  canvasCount: number
 }
 
 export type ManifestViewerSlots = {
   'image-controls-bottom'?: (scope: ImageControlsScope) => any
   'image-controls-top'?: (scope: ImageControlsScope) => any
+  // unknown rather than any (no-explicit-any); align the others when the slots are renamed
+  'image-controls-bottom-right'?: (scope: ImageControlsScope) => unknown
 }

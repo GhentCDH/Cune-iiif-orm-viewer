@@ -23,6 +23,8 @@ export const FIXTURES: Record<string, string> = {
   [`${O3859}/annotation-page/O.3859-signs.json`]: 'cuneiiiform/O.3859-signs.annotation-page.json',
   [`${COOKBOOK}/0269-embedded-or-referenced-annotations/annotationpage.json`]:
     'cookbook/0269-embedded-or-referenced-annotations.annotationpage.json',
+  [`${COOKBOOK}/0011-book-3-behavior/manifest-individuals.json`]:
+    'cookbook/0011-book-3-behavior.manifest-individuals.json',
   [`${SYNTHETIC}/manifest.json`]: 'synthetic/manifest-annotations.manifest.json',
   [`${SYNTHETIC}/page/c2.json`]: 'synthetic/manifest-annotations.page-c2.json',
   ...Object.fromEntries(
@@ -30,7 +32,6 @@ export const FIXTURES: Record<string, string> = {
       '0006-text-language',
       '0008-rights',
       '0009-book-1',
-      '0011-book-3-behavior',
       '0019-html-in-annotations',
       '0021-tagging',
       '0029-metadata-anywhere',
