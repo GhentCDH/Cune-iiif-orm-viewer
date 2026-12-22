@@ -21,7 +21,7 @@ import '@ghentcdh/cune-iiif-orm-viewer/style.css'
 
 | Package | Version |
 |---------|---------|
-| `vue` | `^3.0.0` |
+| `vue` | `^3.5.13` |
 | `@iiif/helpers` | `^4.0.6` |
 | `@iiif/parser` | `^4.0.7` |
 | `@vueuse/core` | `^15.1.0` |
