@@ -5,7 +5,8 @@
         <i class="pi pi-info-circle" aria-hidden="true" />
         <span>Check the rights and attribution before reusing.</span>
         <Button
-          label="Show info"
+          label="Open Info panel"
+          aria-label="Open Info panel for rights and attribution"
           link
           size="small"
           class="p-0"
@@ -14,7 +15,7 @@
       </p>
 
       <section v-for="section in sections" :key="section.id" class="mb-3">
-        <h3 class="mb-1"><SectionLabel>{{ section.label }}</SectionLabel></h3>
+        <h2 class="mb-1"><SectionLabel>{{ section.label }}</SectionLabel></h2>
         <ResourceLinks :links="section.links" download class="space-y-1" />
       </section>
 

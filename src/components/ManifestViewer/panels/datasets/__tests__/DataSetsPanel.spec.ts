@@ -35,7 +35,7 @@ const render = () =>
   })
 
 const sections = (wrapper: ReturnType<typeof render>) =>
-  wrapper.findAll('section h3').map((heading) => heading.text())
+  wrapper.findAll('section h2').map((heading) => heading.text())
 
 describe('DataSetsPanel', () => {
   beforeEach(() => {
@@ -75,7 +75,11 @@ describe('DataSetsPanel', () => {
   it('opens the info panel from the rights notice', async () => {
     state.canvas = { rights: 'http://rightsstatements.org/vocab/InC/1.0/' }
     const wrapper = render()
-    await wrapper.find('.data-sets-panel__rights button').trigger('click')
+    const button = wrapper.find('.data-sets-panel__rights button')
+    // the visible label is part of the accessible name (WCAG 2.5.3)
+    expect(button.text()).toBe('Open Info panel')
+    expect(button.attributes('aria-label')).toBe('Open Info panel for rights and attribution')
+    await button.trigger('click')
     expect(state.setPanelVisibility).toHaveBeenCalledWith('metadata', true)
   })
 
