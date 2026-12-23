@@ -3,7 +3,6 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { Vault } from '@iiif/helpers/vault'
 import {
-  createTestVault,
   FIXTURES,
   cookbookManifest,
   O3859_MANIFEST,
@@ -11,21 +10,10 @@ import {
   SYNTHETIC_MANIFEST,
   syntheticId
 } from '@/__tests__/createTestVault.ts'
+import { useTestVault } from '@/__tests__/storeVault.ts'
 
-// The store takes the app's singleton vault when its module loads. This proxy hands it the vault
-// of the current test instead.
-const holder = vi.hoisted(() => ({ vault: null as unknown as object }))
-vi.mock('@/lib/useVault.ts', () => ({
-  useVault: () =>
-    new Proxy(
-      {},
-      {
-        get: (_, key) => {
-          const value = Reflect.get(holder.vault, key)
-          return typeof value === 'function' ? value.bind(holder.vault) : value
-        }
-      }
-    )
+vi.mock('@/lib/useVault.ts', async () => ({
+  useVault: (await import('@/__tests__/storeVault.ts')).useStoreVault
 }))
 
 const { useViewerState } = await import('@/stores/viewerState.ts')
@@ -75,12 +63,6 @@ const ids = (store: Store) => store.annotations.map((a) => a.id)
 
 let storeCount = 0
 const createStore = (): Store => useViewerState(`test-store-${++storeCount}`) as Store
-
-const useTestVault = (vault?: Vault) => {
-  const testVault = vault ? { vault, fetched: [] as string[] } : createTestVault()
-  holder.vault = testVault.vault
-  return testVault
-}
 
 beforeEach(() => {
   setActivePinia(createPinia())
