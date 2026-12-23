@@ -316,6 +316,7 @@ describe('viewerState panel state', () => {
     panels: Record<string, unknown>
     panelIsAvailable: (id: string) => boolean
     panelIsEnabled: (id: string) => boolean
+    panelIsVisible: (id: string) => boolean
     setPanelAvailable: (id: string, available: boolean) => void
     enablePanel: (id: string) => void
     disablePanel: (id: string) => void
@@ -345,6 +346,14 @@ describe('viewerState panel state', () => {
     expect(store.panelIsEnabled('p')).toBe(false)
     store.enablePanel('p')
     expect(store.panelIsEnabled('p')).toBe(true)
+  })
+
+  it('closes a panel the host disables, and keeps it closed when enabled again', () => {
+    const store = createPanelStore()
+    store.disablePanel('p')
+    expect(store.panelIsVisible('p')).toBe(false)
+    store.enablePanel('p')
+    expect(store.panelIsVisible('p')).toBe(false)
   })
 
   it('ignores unknown panels', () => {

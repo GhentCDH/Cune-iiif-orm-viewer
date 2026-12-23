@@ -306,9 +306,11 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     }
   }
 
+  // a disabled panel is closed too; enablePanel doesn't reopen it
   const disablePanel = (panelId: string) => {
     if (panels.value?.[panelId]) {
       panels.value[panelId].enabled = false
+      panels.value[panelId].visible = false
     }
   }
 
