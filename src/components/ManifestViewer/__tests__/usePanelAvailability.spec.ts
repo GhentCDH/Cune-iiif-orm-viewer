@@ -18,6 +18,7 @@ const BOOK = cookbookManifest('0009-book-1')
 const CONTENT_PANELS = ['layers', 'transliteration', 'translation']
 
 type Store = {
+  initPanelStates: (states: ReturnType<typeof panelDefaults>) => void
   loadManifest: (id: string) => Promise<void>
   annotationsLoading: boolean
   panelIsEnabled: (id: string) => boolean
@@ -27,16 +28,18 @@ type Store = {
 let storeCount = 0
 let scope: EffectScope
 
-const createViewer = (): Store => {
-  const store = useViewerState(
-    `availability-store-${++storeCount}`,
-    ['layers', 'transliteration', 'translation', 'metadata'].map((id) => ({
-      id,
-      enabled: true,
-      visible: true,
-      optionsVisible: false
-    }))
-  ) as Store
+const panelDefaults = () =>
+  ['layers', 'transliteration', 'translation', 'metadata'].map((id) => ({
+    id,
+    enabled: true,
+    visible: true,
+    optionsVisible: false
+  }))
+
+// like ManifestViewer's setup: the store (kept when it already exists), its panel defaults, the check
+const createViewer = (storeId = `availability-store-${++storeCount}`): Store => {
+  const store = useViewerState(storeId, panelDefaults()) as Store
+  store.initPanelStates(panelDefaults())
   scope = effectScope()
   scope.run(() =>
     usePanelAvailability(store, [
@@ -102,6 +105,18 @@ describe('usePanelAvailability', () => {
   it('keeps Transliteration open when the manifest is loaded again', async () => {
     const store = createViewer()
     await load(store, O3859_MANIFEST)
+    await load(store, O3859_MANIFEST)
+    expect(store.panelIsVisible('transliteration')).toBe(true)
+  })
+
+  it("doesn't check the previous manifest when the viewer is mounted again on the same store", async () => {
+    const first = createViewer('remounted-store')
+    await load(first, BOOK)
+    scope.stop()
+
+    const store = createViewer('remounted-store')
+    await nextTick()
+    expect(store.panelIsVisible('transliteration')).toBe(true)
     await load(store, O3859_MANIFEST)
     expect(store.panelIsVisible('transliteration')).toBe(true)
   })

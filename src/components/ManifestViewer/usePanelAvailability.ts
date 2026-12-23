@@ -39,6 +39,8 @@ export const usePanelAvailability = (
     // 'post': run after the store's own watchers. When a manifest loads, its canvas is set before the
     // annotation watchers have marked the annotations as loading; checking in between would see a
     // canvas without annotations.
-    { flush: 'post', immediate: true }
+    // Not immediate: the store may outlive an earlier viewer, and at setup it still holds that
+    // viewer's manifest. The viewer loads its own manifest next, which triggers the first check.
+    { flush: 'post' }
   )
 }
