@@ -29,7 +29,6 @@ import { useNamedEntityStore } from '@/stores/namedEntityStore'
 
 import SelectButton from 'primevue/selectbutton'
 import ATFTokenizer from 'cune-iiif-orm-atf-utils/src/components/ATFTokenizer.vue'
-import type { ATFElement } from 'cune-iiif-orm-atf-utils/src/types'
 import { computed, type ComputedRef, ref } from 'vue'
 import { ATFSignSelector } from 'cune-iiif-orm-atf-utils/src/lib/ATFSignSelector'
 import type { ATFItem } from 'cune-iiif-orm-atf-utils/src'
@@ -41,7 +40,7 @@ import { getTransliterations } from './content.ts'
 // props
 const props = defineProps<ViewerPanelProps>()
 
-const allATFElements = ref<ATFElement[]>(new Array<ATFElement>())
+const allATFElements = ref<ATFItem[]>([])
 
 // stores
 const viewerState = useViewerState(props.viewerStateId)
@@ -96,7 +95,7 @@ const hoveredATFSigns: ComputedRef<ATFSignSelector[]> = computed(() => {
 const fixNewlines = (text: string): string => text.replace(/\r\n/g, '\n')
 
 // events
-const onTokenized = (elements: Array<ATFElement>) => {
+const onTokenized = (elements: ATFItem[]) => {
   allATFElements.value = elements
 }
 

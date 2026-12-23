@@ -55,7 +55,7 @@
     "vue-inline-svg": "^3.1.4"
   },
   "dependencies": {
-    "cune-iiif-orm-atf-utils": "github:GhentCDH/Cune-iiif-orm-ATF-utils"
+    "cune-iiif-orm-atf-utils": "github:GhentCDH/Cune-iiif-orm-ATF-utils#e2b6860594fbd969edbf6a345add759c850efdab"
   },
   "devDependencies": {
     "@annotorious/annotorious": "~3.5.1",

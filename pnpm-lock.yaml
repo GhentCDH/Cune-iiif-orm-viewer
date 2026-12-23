@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       cune-iiif-orm-atf-utils:
-        specifier: github:GhentCDH/Cune-iiif-orm-ATF-utils
-        version: https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/9f4eaf129767fcde656a4010bbcef8ca25f388ab(typescript@6.0.3)
+        specifier: github:GhentCDH/Cune-iiif-orm-ATF-utils#e2b6860594fbd969edbf6a345add759c850efdab
+        version: '@ghentcdh/cune-iiif-orm-atf-utils@https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/e2b6860594fbd969edbf6a345add759c850efdab(vue@3.5.48(typescript@6.0.3))'
     devDependencies:
       '@annotorious/annotorious':
         specifier: ~3.5.1
@@ -227,6 +227,13 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@ghentcdh/cune-iiif-orm-atf-utils@https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/e2b6860594fbd969edbf6a345add759c850efdab':
+    resolution: {tarball: https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/e2b6860594fbd969edbf6a345add759c850efdab}
+    version: 0.0.3
+    engines: {node: ^22.18.0 || >=24.12.0}
+    peerDependencies:
+      vue: ^3.5.13
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1348,10 +1355,6 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
-  cune-iiif-orm-atf-utils@https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/9f4eaf129767fcde656a4010bbcef8ca25f388ab:
-    resolution: {tarball: https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/9f4eaf129767fcde656a4010bbcef8ca25f388ab}
-    version: 0.0.3
-
   data-urls@8.0.0:
     resolution: {integrity: sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ==}
     engines: {node: ^22.14.0 || >=24.0.0}
@@ -2260,9 +2263,6 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  tokenizr@2.1.1:
-    resolution: {integrity: sha512-VlGO+RG7LztjdjwDBY3BmAjAjopzxtTH+cKYc3v3YNKQYtWK2rYmUwE8sCGOF0LxgQbDTbclTMc2B95ztvlUZQ==}
-
   tough-cookie@6.1.1:
     resolution: {integrity: sha512-rc1lW5ADTz0l5vDXcz/9SU9ud2n5c3eNyDHOaQjf1Qxiu6F4s/DcyCDRsRQ1E2jrgxrS9ig3WhK50nZtuoQ0Dw==}
     engines: {node: '>=16'}
@@ -2679,6 +2679,10 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
+
+  '@ghentcdh/cune-iiif-orm-atf-utils@https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/e2b6860594fbd969edbf6a345add759c850efdab(vue@3.5.48(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.48(typescript@6.0.3)
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -3776,13 +3780,6 @@ snapshots:
 
   csstype@3.2.4: {}
 
-  cune-iiif-orm-atf-utils@https://codeload.github.com/GhentCDH/Cune-iiif-orm-ATF-utils/tar.gz/9f4eaf129767fcde656a4010bbcef8ca25f388ab(typescript@6.0.3):
-    dependencies:
-      tokenizr: 2.1.1
-      vue: 3.5.48(typescript@6.0.3)
-    transitivePeerDependencies:
-      - typescript
-
   data-urls@8.0.0:
     dependencies:
       whatwg-mimetype: 5.0.0
@@ -4705,8 +4702,6 @@ snapshots:
   to-regex-range@5.0.1:
     dependencies:
       is-number: 7.0.0
-
-  tokenizr@2.1.1: {}
 
   tough-cookie@6.1.1:
     dependencies:
