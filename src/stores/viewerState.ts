@@ -380,10 +380,15 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     }
   }
 
+  // each loadManifest call takes a number; a load that a newer call replaced is dropped
+  let manifestLoadCount = 0
+
   const loadManifest = async (id: string) => {
+    const load = ++manifestLoadCount
     resetManifestState()
     try {
       const manifestObject = await vault.loadManifestObject(id)
+      if (load !== manifestLoadCount) return
       if (!manifestObject) {
         throw new Error('Manifest could not be loaded')
       }
@@ -398,6 +403,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       setCanvasId(firstCanvasId)
       manifestLoaded.value = true
     } catch (e) {
+      if (load !== manifestLoadCount) return
       const errorMessage = e instanceof Error ? e.message : 'Unknown error'
       console.error('Failed to load manifest', errorMessage)
       resetManifestState()

@@ -34,6 +34,8 @@ type Store = {
   annotationsLoading: boolean
   annotationPageIds: string[]
   canvasId: string | null
+  manifestId: string | null
+  manifestLoaded: boolean
   loadManifest: (id: string) => Promise<void>
   setCanvasId: (id: string) => void
   canvasIds: string[]
@@ -164,6 +166,51 @@ describe('viewerState annotations', () => {
       syntheticId('annotation/manifest-page-c1')
     ])
     expect(store.annotationPageIds).toEqual([])
+  })
+})
+
+describe('viewerState manifest loading', () => {
+  // a vault whose fetch of O.3859's manifest waits until the test releases it, then fails or not
+  const createSlowO3859Vault = (fail = false) => {
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    const vault = new Vault({
+      customFetcher: async (url: string) => {
+        if (url === O3859_MANIFEST) {
+          await released
+          if (fail) throw new Error('network down')
+        }
+        return readFixture(FIXTURES[url]!)
+      }
+    })
+    return { vault, release }
+  }
+
+  it('ignores a manifest load that a newer one replaced', async () => {
+    const { vault, release } = createSlowO3859Vault()
+    useTestVault(vault)
+    const store = createStore()
+    const first = store.loadManifest(O3859_MANIFEST)
+    await store.loadManifest(BOOK)
+    release()
+    await first
+
+    expect(store.manifestId).toBe(BOOK)
+    expect(store.canvasId).toBe(page(1))
+  })
+
+  it("doesn't let a replaced load that fails reset the newer manifest", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { vault, release } = createSlowO3859Vault(true)
+    useTestVault(vault)
+    const store = createStore()
+    const first = store.loadManifest(O3859_MANIFEST)
+    await store.loadManifest(BOOK)
+    release()
+    await first
+
+    expect(store.manifestId).toBe(BOOK)
+    expect(store.manifestLoaded).toBe(true)
   })
 })
 
