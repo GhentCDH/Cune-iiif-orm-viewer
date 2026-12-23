@@ -12,6 +12,12 @@ describe('PropertyItem', () => {
     expect(values[1]!.html()).toContain('<i>b</i>')
   })
 
+  it('mutes the label', () => {
+    const wrapper = mount(PropertyItem, { props: { label: 'Creator', values: ['a'] } })
+    expect(wrapper.find('dt span').classes()).toContain('opacity-60')
+    expect(wrapper.find('dd').classes()).not.toContain('opacity-60')
+  })
+
   it('renders the default slot when there are no values', () => {
     const wrapper = mount(PropertyItem, {
       props: { label: 'Rights' },
