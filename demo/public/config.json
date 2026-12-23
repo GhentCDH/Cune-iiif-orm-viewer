@@ -1,0 +1,15 @@
+{
+  "groups": [
+    {
+      "label": "Examples",
+      "manifests": [
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0132/manifest.json"
+        }
+      ]
+    }
+  ]
+}
