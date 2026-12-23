@@ -13,25 +13,47 @@ const inputManifestId = ref('')
 
 const menuBarItems = ref([])
 
-// Example manifest URLs
-const exampleManifests = [
-  'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0219/manifest.json',
-  'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0220/manifest.json',
-  'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0221/manifest.json',
-  'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:BTT13/manifest.json'
-]
+// Example manifests, from ./config.json (in dev, the Vite server answers it with config.dev.json)
+interface ExampleManifest {
+  url: string
+  label?: string
+}
 
-// IIIF cookbook recipes for testing the info panel
-const cookbookManifests = [
-  { label: 'Rights: summary, attribution, rights', recipe: '0008-rights' },
-  { label: 'Homepage, "none" language', recipe: '0047-homepage' },
-  { label: 'Metadata on manifest and canvases', recipe: '0029-metadata-anywhere' },
-  { label: 'Multiple languages', recipe: '0006-text-language' },
-  { label: 'Provider with logo and homepage', recipe: '0234-provider' }
-].map(({ label, recipe }) => ({
-  label,
-  url: `https://iiif.io/api/cookbook/recipe/${recipe}/manifest.json`
-}))
+interface ExampleGroup {
+  label: string
+  manifests: ExampleManifest[]
+}
+
+const exampleGroups = ref<ExampleGroup[]>([])
+
+const isExampleGroup = (group: unknown): group is ExampleGroup => {
+  const g = group as ExampleGroup
+  return (
+    typeof g?.label === 'string' &&
+    Array.isArray(g.manifests) &&
+    g.manifests.every((m) => typeof m?.url === 'string')
+  )
+}
+
+// a missing or invalid config only costs the examples: the URL field keeps working
+const loadExampleGroups = async (): Promise<ExampleGroup[]> => {
+  try {
+    const response = await fetch('./config.json')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const groups = (await response.json())?.groups
+    if (!Array.isArray(groups) || !groups.every(isExampleGroup)) {
+      throw new Error('expected { "groups": [{ "label", "manifests": [{ "url" }] }] }')
+    }
+    return groups
+  } catch (error) {
+    console.warn('Could not load the example manifests from config.json:', error)
+    return []
+  }
+}
+
+onMounted(async () => {
+  exampleGroups.value = await loadExampleGroups()
+})
 
 // Read manifestId from URL parameter on mount
 onMounted(() => {
@@ -110,34 +132,14 @@ const resetManifest = () => {
           />
         </form>
 
-        <div class="mt-6 p-4 rounded border border-blue-200">
-          <p class="text-sm text-blue-800 font-medium mb-3">Examples:</p>
+        <div
+          v-for="group in exampleGroups"
+          :key="group.label"
+          class="mt-6 p-4 rounded border border-blue-200"
+        >
+          <p class="text-sm text-blue-800 font-medium mb-3">{{ group.label }}:</p>
           <ul class="space-y-2">
-            <li
-              v-for="(url, index) in exampleManifests"
-              :key="index"
-              class="flex items-start gap-2"
-            >
-              <Button
-                icon="pi pi-eye"
-                size="small"
-                @click="loadManifestUrl(url)"
-                class="flex-shrink-0"
-                aria-label="Load this manifest"
-              />
-              <span class="text-sm text-blue-700 break-all self-center">{{ url }}</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="mt-4 p-4 rounded border border-blue-200">
-          <p class="text-sm text-blue-800 font-medium mb-3">IIIF cookbook (info panel):</p>
-          <ul class="space-y-2">
-            <li
-              v-for="example in cookbookManifests"
-              :key="example.url"
-              class="flex items-start gap-2"
-            >
+            <li v-for="example in group.manifests" :key="example.url" class="flex items-start gap-2">
               <Button
                 icon="pi pi-eye"
                 size="small"
@@ -145,10 +147,11 @@ const resetManifest = () => {
                 class="flex-shrink-0"
                 aria-label="Load this manifest"
               />
-              <span class="text-sm text-blue-700 self-center">
+              <span v-if="example.label" class="text-sm text-blue-700 self-center">
                 {{ example.label }}
                 <span class="block break-all text-xs">{{ example.url }}</span>
               </span>
+              <span v-else class="text-sm text-blue-700 break-all self-center">{{ example.url }}</span>
             </li>
           </ul>
         </div>

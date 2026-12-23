@@ -1,0 +1,52 @@
+{
+  "groups": [
+    {
+      "label": "Examples",
+      "manifests": [
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0219/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0220/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0221/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:BTT13/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.3859/manifest.json"
+        },
+        {
+          "url": "https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O.0132/manifest.json"
+        }
+      ]
+    },
+    {
+      "label": "IIIF cookbook (info panel)",
+      "manifests": [
+        {
+          "label": "Rights: summary, attribution, rights",
+          "url": "https://iiif.io/api/cookbook/recipe/0008-rights/manifest.json"
+        },
+        {
+          "label": "Homepage, \"none\" language",
+          "url": "https://iiif.io/api/cookbook/recipe/0047-homepage/manifest.json"
+        },
+        {
+          "label": "Metadata on manifest and canvases",
+          "url": "https://iiif.io/api/cookbook/recipe/0029-metadata-anywhere/manifest.json"
+        },
+        {
+          "label": "Multiple languages",
+          "url": "https://iiif.io/api/cookbook/recipe/0006-text-language/manifest.json"
+        },
+        {
+          "label": "Provider with logo and homepage",
+          "url": "https://iiif.io/api/cookbook/recipe/0234-provider/manifest.json"
+        }
+      ]
+    }
+  ]
+}
