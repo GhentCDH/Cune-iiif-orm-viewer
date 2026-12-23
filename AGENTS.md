@@ -176,8 +176,9 @@ content filter and an `isAvailable` check in a `content.ts` next to it, and its 
 entry sets `isAvailable`. `usePanelAvailability` runs those checks once the canvas's data has
 loaded and stores the result as the panel's generic `available` flag (`setPanelAvailable`). The
 store doesn't know what a panel needs. `panelIsEnabled` is `enabled` (host) and `available`
-(content). The sidebar button is disabled when it's false, and an open panel that loses its
-content is closed. It stays closed when the content comes back.
+(content). The sidebar button is disabled when it's false (`aria-disabled`, so it stays
+focusable and its title gives the reason). An open panel that loses its content, or that the host
+disables, is closed. It stays closed when the content comes back or the host enables it again.
 
 ### Cune-iiif-orm annotation conventions
 

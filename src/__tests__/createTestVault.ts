@@ -7,6 +7,8 @@ const O3859 = 'https://iiif.ghentcdh.ugent.be/iiif/manifests/cune-iiif-orm:sde:O
 const COOKBOOK = 'https://iiif.io/api/cookbook/recipe'
 // Hand-made, shaped after cookbook 0261: no cookbook recipe has manifest-level annotations.
 const SYNTHETIC = 'https://example.org/iiif/manifest-annotations'
+// Hand-made: a transliteration on its first canvas only, for availability that changes per canvas.
+const PER_CANVAS = 'https://example.org/iiif/per-canvas-content'
 
 /**
  * Known URLs and the fixture file (relative to `./fixtures/`) that answers them.
@@ -27,6 +29,7 @@ export const FIXTURES: Record<string, string> = {
     'cookbook/0011-book-3-behavior.manifest-individuals.json',
   [`${SYNTHETIC}/manifest.json`]: 'synthetic/manifest-annotations.manifest.json',
   [`${SYNTHETIC}/page/c2.json`]: 'synthetic/manifest-annotations.page-c2.json',
+  [`${PER_CANVAS}/manifest.json`]: 'synthetic/per-canvas-content.manifest.json',
   ...Object.fromEntries(
     [
       '0006-text-language',
@@ -48,6 +51,7 @@ export const FIXTURES: Record<string, string> = {
 export const O3859_MANIFEST = `${O3859}/manifest.json`
 export const O3859_CANVAS = `${O3859}/canvas/0001`
 export const SYNTHETIC_MANIFEST = `${SYNTHETIC}/manifest.json`
+export const PER_CANVAS_MANIFEST = `${PER_CANVAS}/manifest.json`
 export const syntheticId = (path: string) => `${SYNTHETIC}/${path}`
 export const cookbookManifest = (recipe: string) => `${COOKBOOK}/${recipe}/manifest.json`
 

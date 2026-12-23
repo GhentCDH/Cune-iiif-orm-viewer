@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, type EffectScope } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { cookbookManifest, O3859_MANIFEST } from '@/__tests__/createTestVault.ts'
+import {
+  cookbookManifest,
+  O3859_MANIFEST,
+  PER_CANVAS_MANIFEST
+} from '@/__tests__/createTestVault.ts'
 import { useTestVault } from '@/__tests__/storeVault.ts'
 import { isAvailable as layersAvailable } from '../panels/layers/content.ts'
 import { isAvailable as transliterationAvailable } from '../panels/transliteration/content.ts'
@@ -18,6 +22,8 @@ const BOOK = cookbookManifest('0009-book-1')
 const CONTENT_PANELS = ['layers', 'transliteration', 'translation']
 
 type Store = {
+  nextCanvas: () => void
+  previousCanvas: () => void
   initPanelStates: (states: ReturnType<typeof panelDefaults>) => void
   loadManifest: (id: string) => Promise<void>
   annotationsLoading: boolean
@@ -52,11 +58,16 @@ const createViewer = (storeId = `availability-store-${++storeCount}`): Store => 
   return store
 }
 
-const load = async (store: Store, manifestId: string) => {
-  await store.loadManifest(manifestId)
+// waits for the annotations of the current canvas and the availability check after them
+const settle = async (store: Store) => {
   await nextTick() // the store's watchers start loading the annotations
   await vi.waitFor(() => expect(store.annotationsLoading).toBe(false))
   await nextTick() // the availability check runs after the store's watchers
+}
+
+const load = async (store: Store, manifestId: string) => {
+  await store.loadManifest(manifestId)
+  await settle(store)
 }
 
 beforeEach(() => {
@@ -119,5 +130,22 @@ describe('usePanelAvailability', () => {
     expect(store.panelIsVisible('transliteration')).toBe(true)
     await load(store, O3859_MANIFEST)
     expect(store.panelIsVisible('transliteration')).toBe(true)
+  })
+
+  it('follows the current canvas while paging, and keeps a closed panel closed', async () => {
+    const store = createViewer()
+    await load(store, PER_CANVAS_MANIFEST)
+    expect(store.panelIsEnabled('transliteration')).toBe(true)
+    expect(store.panelIsVisible('transliteration')).toBe(true)
+
+    store.nextCanvas()
+    await settle(store)
+    expect(store.panelIsEnabled('transliteration')).toBe(false)
+    expect(store.panelIsVisible('transliteration')).toBe(false)
+
+    store.previousCanvas()
+    await settle(store)
+    expect(store.panelIsEnabled('transliteration')).toBe(true)
+    expect(store.panelIsVisible('transliteration')).toBe(false)
   })
 })
