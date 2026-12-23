@@ -34,7 +34,7 @@ const container = scrollable.value ? ScrollPanel : 'div'
     <component :is="container" class="w-full h-full">
       <Panel class="h-full border-none">
         <template #header>
-          <span class="text-base font-semibold">{{ title }}</span>
+          <span class="text-sm font-semibold uppercase tracking-wider">{{ title }}</span>
         </template>
         <template #icons>
           <Button v-if="$slots.options" icon="pi pi-ellipsis-v" small text rounded size="small" @click="viewerState.togglePanelOptionsVisibility(panelId)"></Button>

@@ -15,7 +15,7 @@
       </p>
 
       <section v-for="section in sections" :key="section.id" class="mb-3">
-        <h2 class="mb-1"><SectionLabel>{{ section.label }}</SectionLabel></h2>
+        <SectionTitle>{{ section.label }}</SectionTitle>
         <ResourceLinks :links="section.links" download class="space-y-1" />
       </section>
 
@@ -41,7 +41,7 @@ import ViewerPanel, {
   type ViewerPanelProps
 } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
 import ResourceLinks from '@/components/ManifestViewer/ui/ResourceLinks.vue'
-import SectionLabel from '@/components/ManifestViewer/ui/SectionLabel.vue'
+import SectionTitle from '@/components/ManifestViewer/ui/SectionTitle.vue'
 
 const props = defineProps<ViewerPanelProps>()
 
