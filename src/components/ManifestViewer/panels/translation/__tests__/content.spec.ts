@@ -38,7 +38,12 @@ describe('translation content', () => {
       id: 'https://example.org/annotation/1',
       type: 'Annotation',
       motivation: 'describing',
-      body: { type: 'TextualBody', purpose: 'translating', format: 'text/plain', value: 'a translation' }
+      body: {
+        type: 'TextualBody',
+        purpose: 'translating',
+        format: 'text/plain',
+        value: 'a translation'
+      }
     } as unknown as Annotation
     expect(getTranslations([annotation])).toEqual([])
   })

@@ -25,7 +25,9 @@ export const getTransliterations = (annotations: Annotation[]): TransliterationI
   annotations.reduce((acc: TransliterationItem[], a: Annotation) => {
     if (!Array.isArray(a.motivation) || !a.motivation.includes('describing')) return acc
 
-    const body = ensureArray(a.body as AnnotationBody | AnnotationBody[]).find(isTransliterationBody)
+    const body = ensureArray(a.body as AnnotationBody | AnnotationBody[]).find(
+      isTransliterationBody
+    )
     if (body?.value) acc.push({ id: a.id as string, text: body.value as string })
     return acc
   }, [])
