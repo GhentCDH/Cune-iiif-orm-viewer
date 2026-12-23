@@ -50,6 +50,8 @@ export interface LayerPreset {
 export interface ViewerPanelState {
   id: string,
   enabled: boolean
+  // whether the panel has something to show for the current canvas (default true)
+  available?: boolean
   visible: boolean
   optionsVisible: boolean
 }

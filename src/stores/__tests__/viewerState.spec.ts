@@ -281,3 +281,46 @@ describe('viewerState canvas navigation', () => {
     expect(store.viewPort).toEqual(INITIAL_VIEWPORT)
   })
 })
+
+describe('viewerState panel state', () => {
+  type PanelStore = {
+    panels: Record<string, unknown>
+    panelIsAvailable: (id: string) => boolean
+    panelIsEnabled: (id: string) => boolean
+    setPanelAvailable: (id: string, available: boolean) => void
+    enablePanel: (id: string) => void
+    disablePanel: (id: string) => void
+  }
+  const createPanelStore = (): PanelStore =>
+    useViewerState(`test-store-${++storeCount}`, [
+      { id: 'p', enabled: true, visible: true, optionsVisible: false }
+    ]) as PanelStore
+
+  it('counts a panel without availability as available', () => {
+    const store = createPanelStore()
+    expect(store.panelIsAvailable('p')).toBe(true)
+    expect(store.panelIsEnabled('p')).toBe(true)
+  })
+
+  it('disables an unavailable panel', () => {
+    const store = createPanelStore()
+    store.setPanelAvailable('p', false)
+    expect(store.panelIsAvailable('p')).toBe(false)
+    expect(store.panelIsEnabled('p')).toBe(false)
+  })
+
+  it("keeps a host's disablePanel", () => {
+    const store = createPanelStore()
+    store.setPanelAvailable('p', true)
+    store.disablePanel('p')
+    expect(store.panelIsEnabled('p')).toBe(false)
+    store.enablePanel('p')
+    expect(store.panelIsEnabled('p')).toBe(true)
+  })
+
+  it('ignores unknown panels', () => {
+    const store = createPanelStore()
+    expect(() => store.setPanelAvailable('nope', false)).not.toThrow()
+    expect(store.panels).not.toHaveProperty('nope')
+  })
+})

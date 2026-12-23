@@ -263,8 +263,14 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     return panels.value?.[panelId]?.visible ?? false
   })
 
+  // a panel without an availability flag counts as available
+  const panelIsAvailable = computed(() => (panelId: string): boolean => {
+    return panels.value?.[panelId]?.available ?? true
+  })
+
+  // enabled by the host (enablePanel/disablePanel) and available for the current canvas
   const panelIsEnabled = computed(() => (panelId: string): boolean => {
-    return panels.value?.[panelId]?.enabled ?? false
+    return (panels.value?.[panelId]?.enabled ?? false) && panelIsAvailable.value(panelId)
   })
 
   const setPanelVisibility = (panelId: string, visible: boolean) => {
@@ -303,6 +309,13 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
   const disablePanel = (panelId: string) => {
     if (panels.value?.[panelId]) {
       panels.value[panelId].enabled = false
+    }
+  }
+
+  // whether the panel has something to show; set by the viewer from the panel's own check
+  const setPanelAvailable = (panelId: string, available: boolean) => {
+    if (panels.value?.[panelId]) {
+      panels.value[panelId].available = available
     }
   }
 
@@ -454,6 +467,8 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
     /* panels */
     panelIsVisible,
     panelIsEnabled,
+    panelIsAvailable,
+    setPanelAvailable,
     setPanelVisibility,
     setPanelOptionsVisibility,
     enablePanel,
