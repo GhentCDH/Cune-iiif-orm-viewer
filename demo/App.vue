@@ -87,6 +87,20 @@ const loadManifestUrl = (url: string) => {
   window.history.pushState({}, '', newUrl)
 }
 
+// an example URL is a real link to the viewer, so it can be opened in a new tab or copied
+const viewerLink = (url: string): string => {
+  const link = new URL(window.location.href)
+  link.searchParams.set('iiif-content', url)
+  return link.search
+}
+
+// a plain click loads the example here, like its button; modified clicks keep the browser's behaviour
+const openExample = (event: MouseEvent, url: string) => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  loadManifestUrl(url)
+}
+
 // Handle reset/change manifest
 const resetManifest = () => {
   manifestId.value = null
@@ -149,9 +163,20 @@ const resetManifest = () => {
               />
               <span v-if="example.label" class="text-sm text-blue-700 self-center">
                 {{ example.label }}
-                <span class="block break-all text-xs">{{ example.url }}</span>
+                <a
+                  :href="viewerLink(example.url)"
+                  class="block break-all text-xs hover:underline"
+                  @click="openExample($event, example.url)"
+                  >{{ example.url }}</a
+                >
               </span>
-              <span v-else class="text-sm text-blue-700 break-all self-center">{{ example.url }}</span>
+              <a
+                v-else
+                :href="viewerLink(example.url)"
+                class="text-sm text-blue-700 break-all self-center hover:underline"
+                @click="openExample($event, example.url)"
+                >{{ example.url }}</a
+              >
             </li>
           </ul>
         </div>
