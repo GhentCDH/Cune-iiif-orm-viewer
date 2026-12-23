@@ -1,7 +1,7 @@
 <template>
   <component
     :is="`h${level}`"
-    class="section-title text-base font-normal border-b border-[var(--p-content-border-color)] pb-1 mb-2"
+    class="section-title text-base border-b border-[var(--p-content-border-color)] pb-1 mb-2"
   >
     <slot></slot>
   </component>
@@ -15,3 +15,11 @@ interface Props {
 
 withDefaults(defineProps<Props>(), { level: 2 })
 </script>
+
+<style>
+/* Unlayered on purpose: Tailwind's font-normal lives in a CSS layer, so a host's unlayered
+   `h3 { font-weight: bold }` would win over it. A class selector beats that element rule. */
+.section-title {
+  font-weight: 400;
+}
+</style>
