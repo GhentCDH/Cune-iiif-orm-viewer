@@ -25,7 +25,7 @@ Node 22 is the target (CI and `@tsconfig/node22`). The minimum is Node 22.12: `@
 | Command | Status | Notes |
 |---|---|---|
 | `pnpm install` | works | |
-| `pnpm dev` | works | Demo app (`demo/vite.config.ts`), Vite on :5173. Load a manifest with `?iiif-content=<manifest-url>`; example URLs are in `demo/App.vue`. |
+| `pnpm dev` | works | Demo app (`demo/vite.config.ts`), Vite on :5173. Load a manifest with `?iiif-content=<manifest-url>`; example URLs come from `config.json`, which the dev server answers with `demo/config.dev.json` (all examples, plus IIIF cookbook recipes). |
 | `pnpm build-only` | works | Library build to `dist/` (`cune-iiif-orm-viewer.js` + `style.css` + `.d.ts`). CI runs this after `pnpm test`. |
 | `pnpm build-demo` | works | Demo build to `demo/dist/`; `pnpm preview` serves it. |
 | `pnpm type-check` | runs, fails | `vue-tsc --build`. Fails on known errors only (see baseline below). |
@@ -50,7 +50,8 @@ merges `vite.config.ts`, `tsconfig.vitest.json` type-checks the tests).
 - Specs that use the store mock `@/lib/useVault.ts` with `useStoreVault` from
   `src/__tests__/storeVault.ts` and call its `useTestVault()` per test (see `viewerState.spec.ts`).
 - Fixtures are the Cune-iiif-orm manifest O.3859 (+ its 4 annotation pages) and IIIF cookbook
-  recipes. **Never use the demo's example manifests (`demo/App.vue`) as test data.**
+  recipes. **Never use O.0219, O.0220, O.0221 or BTT13 as test data.** O.3859 is
+  also a demo example; that's fine, because the tests use a saved copy.
 - The tests in `src/lib/__tests__/` pin down current behaviour, including odd behaviour marked
   `// todo:`. If your change alters such behaviour on purpose, update the test in the same commit.
 
@@ -104,6 +105,8 @@ src/
   assets/                        tailwind.css, style.scss, scss/*, icons/*.svg
   __tests__/                     createTestVault.ts + fixtures/ (O.3859, IIIF cookbook); specs sit in `__tests__/` next to the code
 demo/                            Dev/standalone app (App.vue, app.ts installs Pinia + PrimeVue Aura)
+  public/config.json              Example manifests of a demo build (editable after deploy)
+  config.dev.json                 Example manifests in dev: vite.config.ts serves it as /config.json
 vite.config.ts                   Library build + rollup externals
 vitest.config.ts                 Test config (merges vite.config.ts, jsdom)
 ```
