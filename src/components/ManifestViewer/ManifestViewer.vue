@@ -18,6 +18,10 @@ import ImagePanel from '@/components/ManifestViewer/panels/image/ImagePanel.vue'
 import LayersPanel from '@/components/ManifestViewer/panels/layers/LayersPanel.vue'
 import DataSetsPanel from '@/components/ManifestViewer/panels/datasets/DataSetsPanel.vue'
 import SidebarToggle from '@/components/ManifestViewer/ui/SidebarToggle.vue'
+import { isAvailable as layersAvailable } from '@/components/ManifestViewer/panels/layers/content.ts'
+import { isAvailable as transliterationAvailable } from '@/components/ManifestViewer/panels/transliteration/content.ts'
+import { isAvailable as translationAvailable } from '@/components/ManifestViewer/panels/translation/content.ts'
+import { usePanelAvailability } from '@/components/ManifestViewer/usePanelAvailability.ts'
 import type { ViewerPanel, ManifestViewerProps } from '@/components/ManifestViewer/types'
 
 const props = withDefaults(defineProps<ManifestViewerProps>(), {
@@ -52,6 +56,7 @@ let viewerPanels: Array<ViewerPanel> = [
     icon: 'ci ci-layers-thin ci-md',
     visible: true,
     enabled: true,
+    isAvailable: layersAvailable,
     panelWeight: 10,
     iconWeight: 10,
     minWidth: 100,
@@ -75,6 +80,7 @@ let viewerPanels: Array<ViewerPanel> = [
     component: TransliterationPanel,
     visible: true,
     enabled: true,
+    isAvailable: transliterationAvailable,
     panelWeight: 30,
     iconWeight: 30,
     minWidth: 150,
@@ -87,6 +93,7 @@ let viewerPanels: Array<ViewerPanel> = [
     component: TranslationPanel,
     visible: false,
     enabled: true,
+    isAvailable: translationAvailable,
     panelWeight: 40,
     iconWeight: 40,
     minWidth: 150,
@@ -121,7 +128,7 @@ let viewerPanels: Array<ViewerPanel> = [
 const panelDefaults: ViewerPanelStateList = viewerPanels.map((panel) => {
   return {
     id: panel.id,
-    enabled: true, // Panels determine their own enabled state based on manifest content
+    enabled: true, // the host's switch; whether the canvas has content for it is `available`
     visible: panel.visible ?? false,
     optionsVisible: false
   }
@@ -130,6 +137,8 @@ const panelDefaults: ViewerPanelStateList = viewerPanels.map((panel) => {
 // init viewer state
 const viewerState = useViewerState(viewerStateId.value, panelDefaults)
 viewerState.initPanelStates(panelDefaults)
+// each panel's isAvailable decides whether it has something to show for the current canvas
+usePanelAvailability(viewerState, viewerPanels)
 
 const slots = useSlots()
 provide('manifestViewerSlots', slots)
@@ -141,6 +150,9 @@ watch(manifestId, (newManifestId) => {
   }
 }, { immediate: true })
 
+const toggleTitle = (panel: ViewerPanel): string =>
+  viewerState.panelIsAvailable(panel.id) ? panel.label : `${panel.label}: nothing on this canvas`
+
 // order panels by iconWeight
 // viewerPanels = viewerPanels.sort((a, b) => a.iconWeight - b.iconWeight)
 </script>
@@ -151,10 +163,10 @@ watch(manifestId, (newManifestId) => {
       <SidebarToggle
         v-for="panel in viewerPanels"
         :key="panel.id"
-        _v-show="viewerState.panelIsEnabled(panel.id)"
+        :disabled="!viewerState.panelIsEnabled(panel.id)"
         :active="viewerState.panelIsVisible(panel.id)"
         :icon="panel.icon"
-        :title="panel.label"
+        :title="toggleTitle(panel)"
         @toggle="viewerState.togglePanelVisibility(panel.id)"
       />
     </div>

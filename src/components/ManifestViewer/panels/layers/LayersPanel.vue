@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch, onMounted, computed } from 'vue'
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import ViewerPanel, { type ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
 import { useViewerState } from '@/stores/viewerState'
@@ -56,28 +56,4 @@ const layerPresets = computed((): Array<LayerPreset> => {
   }, [] as LayerPreset[])
 })
 
-/**
- * Enable/disable panel based on layer availability.
- * Using the hasLayers lifecycle flag for semantic clarity.
- */
-const updatePanelState = () => {
-  if (viewerState.hasLayers) {
-    viewerState.enablePanel(props.panelId)
-  } else {
-    viewerState.disablePanel(props.panelId)
-  }
-}
-
-// Watch the semantic lifecycle flag instead of raw layers array
-watch(
-  () => viewerState.hasLayers,
-  () => {
-    updatePanelState()
-  }
-)
-
-// Check on mount
-onMounted(() => {
-  updatePanelState()
-})
 </script>

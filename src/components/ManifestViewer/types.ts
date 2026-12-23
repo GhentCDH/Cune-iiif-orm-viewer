@@ -1,3 +1,5 @@
+import type { Annotation } from '@iiif/parser/presentation-3/types'
+
 export interface ManifestViewerProps {
   verbose: boolean,
   manifestId: string,
@@ -17,7 +19,17 @@ export interface ViewerPanel {
   width?: number // (pixels)
   minWidth?: number // (pixels)
   maxWidth?: number // (pixels)
+  // whether the panel has something to show for the current canvas; panels without it are always available
+  isAvailable?: PanelAvailability
 }
+
+// the store data a panel's availability may read (a typed view of the viewer store)
+export type PanelAvailabilityState = {
+  hasLayers: boolean
+  annotations: Annotation[]
+}
+
+export type PanelAvailability = (state: PanelAvailabilityState) => boolean
 
 export interface Layer {
   id: string
@@ -38,6 +50,8 @@ export interface LayerPreset {
 export interface ViewerPanelState {
   id: string,
   enabled: boolean
+  // whether the panel has something to show for the current canvas (default true)
+  available?: boolean
   visible: boolean
   optionsVisible: boolean
 }

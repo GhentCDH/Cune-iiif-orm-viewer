@@ -47,6 +47,8 @@ merges `vite.config.ts`, `tsconfig.vitest.json` type-checks the tests).
 - IIIF tests never touch the network: `createTestVault()` (`src/__tests__/createTestVault.ts`) is
   a fresh `Vault` whose `customFetcher` serves fixtures from `src/__tests__/fixtures/` and rejects
   unknown URLs. To add a fixture, save the JSON there and add its URL to `FIXTURES`.
+- Specs that use the store mock `@/lib/useVault.ts` with `useStoreVault` from
+  `src/__tests__/storeVault.ts` and call its `useTestVault()` per test (see `viewerState.spec.ts`).
 - Fixtures are the Cune-iiif-orm manifest O.3859 (+ its 4 annotation pages) and IIIF cookbook
   recipes. **Never use the demo's example manifests (`demo/App.vue`) as test data.**
 - The tests in `src/lib/__tests__/` pin down current behaviour, including odd behaviour marked
@@ -163,11 +165,20 @@ Every panel component:
 - takes `ViewerPanelProps` (`panelId`, `title`, `viewerStateId`, `scrollable?`) and wraps its
   content in `<ViewerPanel v-bind="props" scrollable>`, with an optional `#options` slot;
 - derives its data via `computed` from `viewerState.annotations` / `manifest` / `images`;
-- may call `viewerState.enablePanel/disablePanel(props.panelId)` (see `LayersPanel.vue`).
+- does not call `enablePanel`/`disablePanel` itself: those are the host's switch.
 
 To add a panel: create `src/components/ManifestViewer/panels/<name>/<Name>Panel.vue`, then add
 an entry to `viewerPanels` in `ManifestViewer.vue` (id, label, icon, component, visible,
 weights). Panel state defaults are derived from that array automatically.
+
+A panel whose content depends on the canvas (Layers, Transliteration, Translation) defines its
+content filter and an `isAvailable` check in a `content.ts` next to it, and its `viewerPanels`
+entry sets `isAvailable`. `usePanelAvailability` runs those checks once the canvas's data has
+loaded and stores the result as the panel's generic `available` flag (`setPanelAvailable`). The
+store doesn't know what a panel needs. `panelIsEnabled` is `enabled` (host) and `available`
+(content). The sidebar button is disabled when it's false (`aria-disabled`, so it stays
+focusable and its title gives the reason). An open panel that loses its content, or that the host
+disables, is closed. It stays closed when the content comes back or the host enables it again.
 
 ### Cune-iiif-orm annotation conventions
 

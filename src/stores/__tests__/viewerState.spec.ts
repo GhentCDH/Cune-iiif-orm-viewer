@@ -3,7 +3,6 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { Vault } from '@iiif/helpers/vault'
 import {
-  createTestVault,
   FIXTURES,
   cookbookManifest,
   O3859_MANIFEST,
@@ -11,21 +10,10 @@ import {
   SYNTHETIC_MANIFEST,
   syntheticId
 } from '@/__tests__/createTestVault.ts'
+import { useTestVault } from '@/__tests__/storeVault.ts'
 
-// The store takes the app's singleton vault when its module loads. This proxy hands it the vault
-// of the current test instead.
-const holder = vi.hoisted(() => ({ vault: null as unknown as object }))
-vi.mock('@/lib/useVault.ts', () => ({
-  useVault: () =>
-    new Proxy(
-      {},
-      {
-        get: (_, key) => {
-          const value = Reflect.get(holder.vault, key)
-          return typeof value === 'function' ? value.bind(holder.vault) : value
-        }
-      }
-    )
+vi.mock('@/lib/useVault.ts', async () => ({
+  useVault: (await import('@/__tests__/storeVault.ts')).useStoreVault
 }))
 
 const { useViewerState } = await import('@/stores/viewerState.ts')
@@ -46,6 +34,8 @@ type Store = {
   annotationsLoading: boolean
   annotationPageIds: string[]
   canvasId: string | null
+  manifestId: string | null
+  manifestLoaded: boolean
   loadManifest: (id: string) => Promise<void>
   setCanvasId: (id: string) => void
   canvasIds: string[]
@@ -75,12 +65,6 @@ const ids = (store: Store) => store.annotations.map((a) => a.id)
 
 let storeCount = 0
 const createStore = (): Store => useViewerState(`test-store-${++storeCount}`) as Store
-
-const useTestVault = (vault?: Vault) => {
-  const testVault = vault ? { vault, fetched: [] as string[] } : createTestVault()
-  holder.vault = testVault.vault
-  return testVault
-}
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -185,6 +169,51 @@ describe('viewerState annotations', () => {
   })
 })
 
+describe('viewerState manifest loading', () => {
+  // a vault whose fetch of O.3859's manifest waits until the test releases it, then fails or not
+  const createSlowO3859Vault = (fail = false) => {
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    const vault = new Vault({
+      customFetcher: async (url: string) => {
+        if (url === O3859_MANIFEST) {
+          await released
+          if (fail) throw new Error('network down')
+        }
+        return readFixture(FIXTURES[url]!)
+      }
+    })
+    return { vault, release }
+  }
+
+  it('ignores a manifest load that a newer one replaced', async () => {
+    const { vault, release } = createSlowO3859Vault()
+    useTestVault(vault)
+    const store = createStore()
+    const first = store.loadManifest(O3859_MANIFEST)
+    await store.loadManifest(BOOK)
+    release()
+    await first
+
+    expect(store.manifestId).toBe(BOOK)
+    expect(store.canvasId).toBe(page(1))
+  })
+
+  it("doesn't let a replaced load that fails reset the newer manifest", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { vault, release } = createSlowO3859Vault(true)
+    useTestVault(vault)
+    const store = createStore()
+    const first = store.loadManifest(O3859_MANIFEST)
+    await store.loadManifest(BOOK)
+    release()
+    await first
+
+    expect(store.manifestId).toBe(BOOK)
+    expect(store.manifestLoaded).toBe(true)
+  })
+})
+
 describe('viewerState canvas navigation', () => {
   const INITIAL_VIEWPORT = { center: { x: null, y: null }, zoom: 1, rotation: 0 }
 
@@ -279,5 +308,57 @@ describe('viewerState canvas navigation', () => {
     await store.loadManifest(INDIVIDUALS)
     expect(store.canvasId).toBe(view(1))
     expect(store.viewPort).toEqual(INITIAL_VIEWPORT)
+  })
+})
+
+describe('viewerState panel state', () => {
+  type PanelStore = {
+    panels: Record<string, unknown>
+    panelIsAvailable: (id: string) => boolean
+    panelIsEnabled: (id: string) => boolean
+    panelIsVisible: (id: string) => boolean
+    setPanelAvailable: (id: string, available: boolean) => void
+    enablePanel: (id: string) => void
+    disablePanel: (id: string) => void
+  }
+  const createPanelStore = (): PanelStore =>
+    useViewerState(`test-store-${++storeCount}`, [
+      { id: 'p', enabled: true, visible: true, optionsVisible: false }
+    ]) as PanelStore
+
+  it('counts a panel without availability as available', () => {
+    const store = createPanelStore()
+    expect(store.panelIsAvailable('p')).toBe(true)
+    expect(store.panelIsEnabled('p')).toBe(true)
+  })
+
+  it('disables an unavailable panel', () => {
+    const store = createPanelStore()
+    store.setPanelAvailable('p', false)
+    expect(store.panelIsAvailable('p')).toBe(false)
+    expect(store.panelIsEnabled('p')).toBe(false)
+  })
+
+  it("keeps a host's disablePanel", () => {
+    const store = createPanelStore()
+    store.setPanelAvailable('p', true)
+    store.disablePanel('p')
+    expect(store.panelIsEnabled('p')).toBe(false)
+    store.enablePanel('p')
+    expect(store.panelIsEnabled('p')).toBe(true)
+  })
+
+  it('closes a panel the host disables, and keeps it closed when enabled again', () => {
+    const store = createPanelStore()
+    store.disablePanel('p')
+    expect(store.panelIsVisible('p')).toBe(false)
+    store.enablePanel('p')
+    expect(store.panelIsVisible('p')).toBe(false)
+  })
+
+  it('ignores unknown panels', () => {
+    const store = createPanelStore()
+    expect(() => store.setPanelAvailable('nope', false)).not.toThrow()
+    expect(store.panels).not.toHaveProperty('nope')
   })
 })

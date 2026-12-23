@@ -36,18 +36,7 @@ import type { ATFItem } from 'cune-iiif-orm-atf-utils/src'
 import { type Sign, SignSelector } from '@/lib/SignSelector'
 import { ensureArray } from '@/lib/ArrayHelper'
 import type { Annotation } from '@iiif/parser/presentation-3/types'
-
-type AnnotationBody = {
-  type: string
-  value: string | object | Array<string | object>
-  format?: string
-  purpose?: string
-}
-
-type TransliterationItem = {
-  id: string
-  text: string
-}
+import { getTransliterations } from './content.ts'
 
 // props
 const props = defineProps<ViewerPanelProps>()
@@ -59,28 +48,7 @@ const viewerState = useViewerState(props.viewerStateId)
 const namedEntityStore = useNamedEntityStore()
 
 // computed
-const transliterations = computed((): TransliterationItem[] => {
-  if (!viewerState.hasAnnotations) return []
-
-  return viewerState.annotations.reduce((acc: TransliterationItem[], a: Annotation) => {
-    if (!Array.isArray(a.motivation) || !a.motivation.includes('describing')) return acc
-
-    const body = ensureArray(a.body as AnnotationBody|AnnotationBody[]).find(
-      (b: any) =>
-        b.purpose === 'transliterating' && b.format === 'text/x-atf' && b.type === 'TextualBody'
-    )
-    if (body?.value)
-      acc.push({
-        id: a.id as string,
-        text: body.value as string
-      })
-    return acc
-  }, [] as TransliterationItem[])
-})
-
-const hasTransliterations = computed((): boolean => {
-  return transliterations.value.length > 0
-})
+const transliterations = computed(() => getTransliterations(viewerState.annotations))
 
 const createSign = (anno: Annotation): Sign => {
   const bodies = ensureArray(anno.body)
