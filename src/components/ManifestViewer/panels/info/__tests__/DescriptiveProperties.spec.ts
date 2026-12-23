@@ -81,3 +81,59 @@ describe('DescriptiveProperties', () => {
     expect(wrapper.findAll('dl > *')).toHaveLength(0)
   })
 })
+
+describe('DescriptiveProperties, grouped', () => {
+  const FULL: Properties = {
+    ...EMPTY,
+    requiredStatement: { label: 'Attribution', values: ['A'] },
+    rights: 'urn:x',
+    metadata: [{ label: 'Creator', values: ['X'] }],
+    provider: [{ id: 'https://x/p', label: 'P', homepage: [], logo: null }],
+    homepage: [{ id: 'https://x/home', label: 'Home' }]
+  }
+
+  const renderGrouped = (properties: Properties, slots: Record<string, string> = {}) =>
+    mount(DescriptiveProperties, { props: { properties, grouped: true }, slots })
+
+  const titles = (wrapper: ReturnType<typeof renderGrouped>) =>
+    wrapper.findAll('section h3').map((heading) => heading.text())
+
+  const groupTerms = (wrapper: ReturnType<typeof renderGrouped>) =>
+    wrapper.findAll('section').map((section) => section.findAll('dt').map((dt) => dt.text()))
+
+  it('groups attribution, rights and provider, then metadata, then links', () => {
+    const wrapper = renderGrouped(FULL)
+    expect(titles(wrapper)).toEqual(['Attribution & rights', 'Metadata', 'Links'])
+    expect(groupTerms(wrapper)).toEqual([
+      ['Attribution', 'Rights', 'Provider'],
+      ['Creator'],
+      ['Homepage']
+    ])
+  })
+
+  it('hides empty groups', () => {
+    const wrapper = renderGrouped({ ...EMPTY, metadata: FULL.metadata })
+    expect(titles(wrapper)).toEqual(['Metadata'])
+  })
+
+  it('puts the links slot in the Links group, also without a homepage', () => {
+    const wrapper = renderGrouped(EMPTY, { links: '<p class="extra">m</p>' })
+    expect(titles(wrapper)).toEqual(['Links'])
+    expect(wrapper.find('section .extra').exists()).toBe(true)
+  })
+
+  it('hides Links when there is no homepage and no links slot', () => {
+    const wrapper = renderGrouped({ ...EMPTY, rights: 'urn:x' })
+    expect(titles(wrapper)).toEqual(['Attribution & rights'])
+  })
+
+  it('renders no groups for empty properties', () => {
+    expect(renderGrouped(EMPTY).findAll('section')).toHaveLength(0)
+  })
+
+  it('renders no group titles when not grouped', () => {
+    const wrapper = render(FULL)
+    expect(wrapper.findAll('h3')).toHaveLength(0)
+    expect(terms(wrapper)).toEqual(['Attribution', 'Rights', 'Provider', 'Creator', 'Homepage'])
+  })
+})
