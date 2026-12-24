@@ -1,8 +1,5 @@
 <template>
-  <component
-    :is="`h${level}`"
-    class="section-title text-base border-b border-[var(--p-content-border-color)] pb-1 mb-2"
-  >
+  <component :is="`h${level}`" class="viewer-section-title">
     <slot></slot>
   </component>
 </template>
@@ -17,9 +14,14 @@ withDefaults(defineProps<Props>(), { level: 2 })
 </script>
 
 <style>
-/* Unlayered on purpose: Tailwind's font-normal lives in a CSS layer, so a host's unlayered
-   `h3 { font-weight: bold }` would win over it. A class selector beats that element rule. */
-.section-title {
-  font-weight: 400;
+@reference "tailwindcss";
+
+/* Unlayered and scoped on purpose: Tailwind utilities live in a CSS layer, so a host's unlayered
+   heading rules (e.g. `h3 { font-weight: bold }`, `h2 { font-size: 1.75rem }`) would beat them.
+   (0,2,0) beats those element rules and a host's own `.viewer-section-title`. Utility classes
+   passed to the component can't override these properties. */
+.viewer-panel .viewer-section-title {
+  @apply text-base font-normal pb-1 mt-0 mb-2 border-b;
+  border-color: var(--p-content-border-color);
 }
 </style>
