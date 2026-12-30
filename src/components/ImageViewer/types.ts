@@ -1,5 +1,6 @@
 import type { TiledImageOptions } from 'openseadragon'
 import type { Annotation } from '@iiif/parser/presentation-3/types'
+import type { PopupPlacement } from './popupPlacement'
 
 export interface ImageViewerProps {
   annotations: Annotation[],
@@ -37,4 +38,11 @@ export interface BoxStyle {
   border?: string // 'solid' only
   outline?: string // 'solid' only
   background?: string // Alias for `backgroundColor:`
+}
+
+/** Scope of the ImageViewer's `annotation-popup` slot. */
+export interface AnnotationPopupScope {
+  annotationId: string
+  annotation: Annotation
+  placement: PopupPlacement
 }
