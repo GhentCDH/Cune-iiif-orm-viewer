@@ -387,6 +387,10 @@ const rotateRight = () => {
   .image-viewer__popup {
     position: absolute;
     z-index: 40;
+    /* its own width, not what is left right of `left`: near the right edge an auto width would
+       shrink and wrap the content instead of letting placePopup shift it left */
+    width: max-content;
+    max-width: 100%;
     pointer-events: none;
   }
 }

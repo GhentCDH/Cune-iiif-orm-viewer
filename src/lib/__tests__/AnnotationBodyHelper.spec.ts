@@ -69,6 +69,11 @@ describe('getTextualBodies', () => {
     expect(getTextualBodies(annotation, 'en')).toEqual([{ value: '<b>x</b>', html: true }])
   })
 
+  it('keeps a body declared as plain text plain, even with angle brackets (ATF)', () => {
+    const annotation = { body: { type: 'TextualBody', value: '<<ta>>', format: 'text/plain' } }
+    expect(getTextualBodies(annotation, 'en')).toEqual([{ value: '<<ta>>', html: false }])
+  })
+
   it('returns nothing for an annotation without textual bodies', () => {
     expect(getTextualBodies({ body: [{ type: 'SignPosition' }] }, 'en')).toEqual([])
     expect(getTextualBodies({ body: 'https://example.org/body.json' }, 'en')).toEqual([])

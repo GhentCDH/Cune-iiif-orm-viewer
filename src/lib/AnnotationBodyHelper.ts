@@ -32,7 +32,9 @@ const flatten = (bodies: unknown[]): Body[] =>
 
 const toText = (body: Body): TextualBodyText => {
   const value = body.value as string
-  const text: TextualBodyText = { value, html: body.format === 'text/html' || detectHtml(value) }
+  // a declared format wins: ATF in a text/plain body uses angle brackets (<<ta>>) that look like HTML
+  const html = body.format ? body.format === 'text/html' : detectHtml(value)
+  const text: TextualBodyText = { value, html }
   const language = ensureArray(body.language)[0]
   if (language) text.language = language
   const purpose = ensureArray(body.purpose)[0]
