@@ -12,10 +12,12 @@ describe('PropertyItem', () => {
     expect(values[1]!.html()).toContain('<i>b</i>')
   })
 
-  it('mutes the label', () => {
+  it("mutes the label with the theme's muted text color, not opacity", () => {
     const wrapper = mount(PropertyItem, { props: { label: 'Creator', values: ['a'] } })
-    expect(wrapper.find('dt span').classes()).toContain('opacity-60')
-    expect(wrapper.find('dd').classes()).not.toContain('opacity-60')
+    const label = wrapper.find('dt span').classes()
+    expect(label).toContain('text-(--p-text-muted-color)')
+    expect(label).not.toContain('opacity-60')
+    expect(wrapper.find('dd').classes()).not.toContain('text-(--p-text-muted-color)')
   })
 
   it('renders the default slot when there are no values', () => {

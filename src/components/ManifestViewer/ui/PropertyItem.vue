@@ -1,7 +1,7 @@
 <template>
   <div class="property-item mb-2">
     <dt class="property-item__label">
-      <span class="text-sm font-semibold opacity-60">{{ label }}</span>
+      <span class="text-sm font-semibold text-(--p-text-muted-color)">{{ label }}</span>
     </dt>
     <dd class="property-item__value">
       <template v-if="values">
