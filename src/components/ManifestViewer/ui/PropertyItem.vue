@@ -1,6 +1,6 @@
 <template>
-  <div class="property-item mb-2">
-    <dt class="property-item__label">
+  <div class="property-item py-2">
+    <dt class="property-item__label mb-1">
       <span class="text-sm font-semibold text-(--p-text-muted-color)">{{ label }}</span>
     </dt>
     <dd class="property-item__value">

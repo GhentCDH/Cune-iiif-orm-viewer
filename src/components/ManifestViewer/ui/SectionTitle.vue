@@ -21,7 +21,7 @@ withDefaults(defineProps<Props>(), { level: 2 })
    (0,2,0) beats those element rules and a host's own `.viewer-section-title`. Utility classes
    passed to the component can't override these properties. */
 .viewer-panel .viewer-section-title {
-  @apply text-base font-normal pb-1 mt-0 mb-2 border-b;
+  @apply text-base font-normal py-3 mt-0 mb-2 border-b;
   border-color: var(--p-content-border-color);
 }
 </style>
