@@ -23,7 +23,8 @@ interface Viewport {
     x: number | null
     y: number | null
   }
-  zoom: number
+  /** null: not set yet, the image viewer shows its home view (the whole image) */
+  zoom: number | null
   rotation: number
 }
 
@@ -77,7 +78,7 @@ export const useViewerState = (storeId?: string, viewerPanelToggleDefaults?: Vie
       x: null,
       y: null,
     },
-    zoom: 1,
+    zoom: null,
     rotation: 0
   })
   const viewPort = ref<Viewport>(initialViewport())

@@ -10,7 +10,7 @@ export interface ImageViewerProps {
   showAnnotations?: boolean
   verbose?: boolean,
   rotation?: number,
-  zoom?: number,
+  zoom?: number | null,
   center?: { x: number, y: number }
 }
 
