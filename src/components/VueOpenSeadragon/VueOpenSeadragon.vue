@@ -166,9 +166,10 @@ const initViewer = () => {
   }
 
   // Initialize VueOpenSeadragon
+  // No defaultZoomLevel from the zoom prop: OSD makes a non-zero defaultZoomLevel the home zoom,
+  // and home (also the first view, after a remount too) must show the whole image.
   const osdConfig: OpenSeadragonOptions = {
     degrees: rotation.value ?? 0,
-    defaultZoomLevel: zoom.value ?? 0,
     ...props.options
   }
   osdConfig.element = osdContainer.value

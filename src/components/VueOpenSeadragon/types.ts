@@ -5,7 +5,7 @@ export interface VueOpenSeadragonProps {
   tileSources: OpenSeadragonTiledImageOptions[]
   annotations?: W3CImageAnnotation[]
   rotation?: number
-  zoom?: number
+  zoom?: number | null
   pan?: Pick<OpenSeadragonPoint, 'x' | 'y' >
   showAnnotations?: boolean
   verbose?: boolean

@@ -48,7 +48,7 @@ type Store = {
   previousCanvas: () => void
   nextCanvas: () => void
   goToCanvas: (id: string) => void
-  viewPort: { center: { x: number | null; y: number | null }; zoom: number; rotation: number }
+  viewPort: { center: { x: number | null; y: number | null }; zoom: number | null; rotation: number }
   setZoom: (zoom: number) => void
   setRotation: (rotation: number) => void
   setCenter: (x: number, y: number) => void
@@ -215,7 +215,13 @@ describe('viewerState manifest loading', () => {
 })
 
 describe('viewerState canvas navigation', () => {
-  const INITIAL_VIEWPORT = { center: { x: null, y: null }, zoom: 1, rotation: 0 }
+  // zoom null: not set yet, so the image viewer opens at its home view (the whole image)
+  const INITIAL_VIEWPORT = { center: { x: null, y: null }, zoom: null, rotation: 0 }
+
+  it('starts without a zoom, so the image opens at its home view', () => {
+    useTestVault()
+    expect(createStore().viewPort).toEqual(INITIAL_VIEWPORT)
+  })
 
   it('reads the canvas sequence of a multi-canvas manifest', async () => {
     useTestVault()
