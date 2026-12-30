@@ -19,8 +19,11 @@
       @pan="onPan"
       @rotate="onRotate"
       :verbose="viewerState.verbose"
-      v-slot="slotProps"
     >
+      <template #annotation-popup="{ annotation }">
+        <AnnotationPopup :bodies="getTextualBodies(annotation, viewerState.language)" />
+      </template>
+      <template #default="slotProps">
       <div aria-label="Viewport controls" class="absolute flex left-3 bottom-3 z-50 gap-2">
         <ImageViewerButton
           icon="pi pi-home"
@@ -91,6 +94,7 @@
           @toggle="toggleFullscreen()"
         />
       </div>
+      </template>
     </ImageViewer>
   </div>
 </template>
@@ -102,6 +106,7 @@ import ImageViewerToggle from '@/components/ManifestViewer/panels/image/ui/Image
 import ImageViewerButton from '@/components/ManifestViewer/panels/image/ui/ImageViewerButton.vue'
 import CanvasNavigation from '@/components/ManifestViewer/panels/image/ui/CanvasNavigation.vue'
 import FullscreenButton from '@/components/ManifestViewer/panels/image/ui/FullscreenButton.vue'
+import AnnotationPopup from '@/components/ManifestViewer/panels/image/ui/AnnotationPopup.vue'
 import { ImageViewer } from '@/components/ImageViewer'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { ViewerPanelProps } from '@/components/ManifestViewer/ui/ViewerPanel.vue'
@@ -111,6 +116,7 @@ import { useImageHelper } from '@/lib/useImageHelper.ts'
 import type { ImageControlsScope, Layer } from '@/components/ManifestViewer/types.ts'
 import { getLocalizedValue, type LocalizedValue } from '@/lib/LocalizationHelper.ts'
 import { applyLayerOpacity } from '@/lib/LayerHelper.ts'
+import { getTextualBodies } from '@/lib/AnnotationBodyHelper.ts'
 import { isFullscreenAllowed } from '@/lib/FullscreenHelper.ts'
 import type { Canvas } from '@iiif/parser/presentation-3/types'
 import { useFullscreen } from '@vueuse/core'
